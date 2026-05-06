@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+
+    <!-- Bootstrap 4 CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css">
+
+    <!-- Slick Carousel CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick-theme.css" />
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- Google Fonts -->
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Italiana&family=Hubballi&family=Ropa+Sans&display=swap">
+
+    <title>Login</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Italiana&family=Hubballi&family=Ropa+Sans&display=swap');
+
+        body {
+            margin: 0;
+            background: #111;
+            font-family: "Italiana", serif;
+        }
+
+
+        .login-container {
+            height: 100vh;
+            display: flex;
+        }
+
+        .login-left {
+            width: 50%;
+        }
+
+        .login-left img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .login-right {
+            width: 50%;
+            background: #eaeaea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-box {
+            width: 70%;
+            text-align: center;
+        }
+
+
+        .login-title {
+            font-size: 47px;
+            margin-bottom: 40px;
+            letter-spacing: 2px;
+        }
+
+        .form-control {
+            background: #dcdcdc;
+            border: none;
+            border-radius: 0;
+            height: 40px;
+        }
+
+        .btn-login {
+            background: #cfcfcf;
+            border: none;
+            border-radius: 20px;
+            padding: 6px 25px;
+        }
+
+        .small-text {
+            font-size: 14px;
+            margin-top: 20px;
+        }
+
+        .brand {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 14px;
+        }
+
+        .text-logo {
+            font-family: 'Italiana', serif;
+            font-size: 30px;
+
+            color: #333;
+        }
+
+        label {
+            font-family: 'Italiana', serif;
+            font-size: 25px;
+            color: #333;
+        }
+
+        .text-login {
+            font-size: 28px;
+            text-decoration: none;
+            color: #111;
+        }
+
+        a:hover {
+            text-decoration: none;
+            color: #39680364;
+        }
+
+        .txt_input{
+            font-family: "Ropa Sans", sans-serif;
+        }
+
+        /*----------------------------*/
+        
+
+        
+
+
+        label {
+            display: block;
+            width: 100%;
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+
+        .form-control {
+            width: 100%;
+            box-sizing: border-box;
+            border: 1px solid #cccccc;
+            border-radius: 5px;
+            height: 35px;
+            padding: 5px 15px;
+        }
+
+        .form-control:focus {
+            border-color: #66afe9;
+            outline: unset;
+            box-shadow: 0 0 5px #66afe9;
+        }
+
+        #eye {
+            position: absolute;
+            top: 18px;
+            right: 15px;
+            transform: translateY(-50%);
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .error {
+            font-size: 15px;
+            display: inline-block;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <div class="login-left ">
+            <img th:src="@{customer/media/login.png}">
+        </div>
+
+        <div class="login-right">
+
+            <a th:href="@{/index}">
+                <div class="brand text-right text-logo">
+                    IND<br>MART
+                </div>
+            </a>
+
+            <div class="login-box">
+
+                <h2 class="login-title">LOGIN</h2>
+
+                <form method="POST" th:action="@{/login_processing_url}">
+                    <div th:if="${param.login_error != null}">
+                        <div class="alert alert-danger" role="alert">
+                            Login attempt was not successful, try again!!!</div>
+                    </div>
+                    <div class="form-group text-left">
+                        <label for="username">Username:</label>
+                        <input type="text" class="form-control txt_input" id="username" name="username" placeholder="Enter username" >
+                    </div>
+
+                    <div class="form-group text-left">
+                        <!-- <label for="password">Password:</label>
+                        <input type="password" class="form-control" id="password" name="password"> -->
+
+                        <label for="">Password:</label>
+                        <div style="position: relative;">
+                            <input type="password" name="password" id="" required class="form-control txt_input" value=""
+                                placeholder="Enter password" >
+                            <i id="eye" class="fa-regular fa-eye-slash"></i>
+                            <i><span id="error_password" style="color: red;" class="error"></span></i>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-login mt-3 text-login">Login</button>
+                    <div class="text-right mb-3">
+                        <a th:href="@{/forgot-password}" class="forgot-link">
+                            Forgot Password?
+                        </a>
+                    </div>
+                </form>
+
+                <p class="small-text">Or</p>
+                <a class="small-text text-login" th:href="@{/signup}">Create Account</a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script>
+    <script>
+        document.querySelector('#eye').addEventListener('click', function () {
+            // lấy giá trị thuộc tính thẻ html
+            var objPassword = document.querySelector('input[name="password"]');
+            var type = objPassword.getAttribute('type');
+            var objEye = document.querySelector('#eye');
+            if (type === 'password') {
+                //thay đổi thuộc tính thẻ html
+                objPassword.setAttribute('type', 'text');
+                objEye.className = 'fa-regular fa-eye';
+            } else {
+                objPassword.setAttribute('type', 'password');
+                objEye.className = 'fa-regular fa-eye-slash';
+            }
+        });
+    </script>
+</body>
+
+</html>

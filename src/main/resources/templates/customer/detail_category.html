@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Bootstrap 4 CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css">
+
+    <!-- Slick Carousel CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick-theme.css" />
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- Google Fonts -->
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Italiana&family=Hubballi&family=Ropa+Sans&display=swap">
+
+    <title>Detail category</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Italiana&family=Hubballi&display=swap');
+
+        main {
+            font-family: 'Italiana', cursive;
+        }
+
+        body {
+            background: #f2f2f2;
+
+        }
+
+
+        .title {
+            font-size: 40px;
+            margin-bottom: 30px;
+        }
+
+
+        .product-card {
+            background: #fff;
+            border: 1px solid #ddd;
+            text-align: center;
+            margin-bottom: 30px;
+            transition: 0.3s;
+        }
+
+        .product-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: contain;
+            padding: 10px;
+        }
+
+        .product-info {
+            padding: 15px;
+            border-top: 1px solid #ddd;
+        }
+
+        .product-name {
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .product-price {
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        /* BUTTON */
+        .btn-buy {
+            background: #3b2f1a;
+            color: white;
+            border-radius: 25px;
+            padding: 6px 25px;
+            border: none;
+        }
+
+        .btn-buy:hover {
+            background: #2a2113;
+        }
+
+
+        .note {
+            position: absolute;
+            right: 50px;
+            top: 30px;
+            font-size: 16px;
+        }
+
+        .RopaSans {
+            font-family: "Ropa Sans", sans-serif;
+        }
+
+        .sale_price {
+            color: gray;
+            margin-left: 10px;
+        }
+
+        .button_slick {
+            display: flex;
+            justify-content: space-between;
+
+            align-items: center;
+            width: 100%;
+        }
+
+        /*-----------------------*/
+        .footer-custom {
+            background-color: #7C9F37;
+        }
+
+        i {
+            margin-right: 5px;
+        }
+
+        a {
+            color: #111111;
+            text-decoration: none;
+            font-family: "Italiana", serif;
+        }
+
+        .background:hover {
+            background-color: #C4D5B1;
+        }
+
+        .background {
+            font-size: 20px;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .background:hover {
+            background-color: #C4D5B1;
+        }
+
+        .logo {
+            font-size: 30px;
+            font-weight: bold;
+        }
+
+        a:hover {
+            color: #7C9F37;
+            text-decoration: none;
+        }
+
+        .click:hover {
+            background-color: #d4eea1;
+            text-decoration: none;
+            color: white;
+            border-radius: 15px;
+        }
+
+        /* Favourite button trên product card */
+        .product-card .btn-fav {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            border: 2px solid #e63946;
+            border-radius: 50%;
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-size: 0.85rem;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+            z-index: 2;
+        }
+
+        .product-card .btn-fav:hover {
+            transform: scale(1.15);
+            background: #fff0f0;
+        }
+
+        .product-card .btn-fav.favourited {
+            background: #e63946;
+            color: white;
+        }
+
+        .product-card .btn-fav.not-favourited {
+            color: #e63946;
+        }
+    </style>
+</head>
+
+<body>
+    <header th:replace="~{customer/layout/header :: header}"></header>
+
+    <main>
+        <div class="container py-5 position-relative">
+
+            <h2 class="title" th:text="${category.name}"></h2>
+
+            <div class="note" th:text="${category.description}"></div>
+
+            <!-- PRODUCTS -->
+            <section class="py-5">
+                <div class="container">
+
+
+                    <div class="next_prev_slick text-right mb-3 button_slick"></div>
+
+                    <div class="list_product">
+
+                        <div class="col-12" th:each="product : ${products}">
+                            <!-- ITEM -->
+                            <div class="product-card">
+                                <a th:href="@{/product(id=${product.id})}" class="a-image d-block">
+                                    <img th:src="${product.avatar != null} ? 
+                                         @{/UploadFiles/{path}(path=${product.avatar})} : 
+                                         @{/customer/img/no-image.png}" alt="" class="img-fluid">
+                                </a>
+                                <a th:href="@{/product(id=${product.id})}">
+                                    <h5 class="RopaSans mt-3 mb-2" th:text="${product.name}"></h5>
+                                </a>
+                                <div class="d-flex justify-content-center align-items-center mb-3">
+                                    <!-- Giá sau giảm -->
+                                    <p class="RopaSans mb-0 mr-2 fw-bold" th:text="${#numbers.formatDecimal(
+                                product.price != null ? 
+                                product.price * (1 - (product.sale != null ? product.sale : 0) / 100.0) : 0, 
+                                0, 'COMMA', 0, 'POINT')} + ' VNĐ'">
+                                    </p>
+
+                                    <!-- Giá gốc (gạch ngang) - chỉ hiển thị nếu có giảm giá -->
+                                    <p class="RopaSans sale_price mb-0"
+                                        th:if="${product.sale != null and product.sale > 0}">
+                                        <del
+                                            th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></del>
+                                    </p>
+                                </div>
+                                <button class="btn-fav not-favourited" th:id="'btn-fav-' + ${product.id}"
+                                    th:attr="data-product-id=${product.id}"
+                                    th:onclick="'toggleFavourite(' + ${product.id} + ', this)'"
+                                    title="Favourite product">
+                                    <i class="fa-regular fa-heart"></i>
+                                </button>
+                                <button type="button" class="btn btn-outline-success rounded-pill px-3 mr-2"
+                                    th:data-id="${product.id}" th:data-name="${product.name}"
+                                    th:onclick="addToCart(this.dataset.id, 1, this.dataset.name)">
+                                    <i class="fa-solid fa-cart-plus"></i>
+                                </button>
+                                <button type="button" class="btn btn-outline-dark rounded-pill px-4"
+                                    th:data-id="${product.id}" th:data-name="${product.name}"
+                                    th:onclick="buyNow(this.dataset.id, this.dataset.name, this)">
+                                    Buy Now
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+        </div>
+
+        <!-- FLASH SALE -->
+        <section>
+            <div style="display: grid; place-items: center;">
+                <img th:src="@{/customer/media/detail_category.png}" style="width: 100%; grid-area: 1/1;">
+                <div
+                    style="grid-area: 1/1; justify-self: end; align-self: center; margin-right: 30px; text-align: right;">
+                    <div class=" bg-opacity-50 p-4 rounded text-black">
+                        <h2 style="font-size: 106px;">Top Sold</h2>
+                        <h3 style="width: 300px; font-size: 40px;">Strawberry and banana Smoothie</h3>
+
+                    </div>
+                    <a href="#" class="btn btn-dark text-center" style="font-size: 38px;">Shop Now</a>
+                </div>
+            </div>
+        </section>
+
+
+        <div class="container py-5 position-relative">
+
+            <h2 class="title">Fresh products</h2>
+
+            <!-- PRODUCTS -->
+            <section class="py-5">
+                <div class="container">
+
+                    <div class="next_prev_fruit_desserts text-right mb-3 button_slick"></div>
+
+                    <div class="list_product_fruit_desserts">
+
+                        <div class="col-12" th:each="product : ${products}">
+                            <div class="product-card">
+                                <a th:href="@{/product(id=${product.id})}" class="a-image d-block">
+                                    <img th:src="${product.avatar != null} ? 
+                                         @{/UploadFiles/{path}(path=${product.avatar})} : 
+                                         @{/customer/img/no-image.png}" alt="" class="img-fluid">
+                                </a>
+                                <a th:href="@{/product(id=${product.id})}">
+                                    <h5 class="RopaSans mt-3 mb-2" th:text="${product.name}"></h5>
+                                </a>
+                                <div class="d-flex justify-content-center align-items-center mb-3">
+                                    <!-- Giá sau giảm -->
+                                    <p class="RopaSans mb-0 mr-2 fw-bold" th:text="${#numbers.formatDecimal(
+                                product.price != null ? 
+                                product.price * (1 - (product.sale != null ? product.sale : 0) / 100.0) : 0, 
+                                0, 'COMMA', 0, 'POINT')} + ' VNĐ'">
+                                    </p>
+
+                                    <!-- Giá gốc (gạch ngang) - chỉ hiển thị nếu có giảm giá -->
+                                    <p class="RopaSans sale_price mb-0"
+                                        th:if="${product.sale != null and product.sale > 0}">
+                                        <del
+                                            th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></del>
+                                    </p>
+                                </div>
+                                <button class="btn-fav not-favourited" th:id="'btn-fav-' + ${product.id}"
+                                    th:attr="data-product-id=${product.id}"
+                                    th:onclick="'toggleFavourite(' + ${product.id} + ', this)'"
+                                    title="Favourite product">
+                                    <i class="fa-regular fa-heart"></i>
+                                </button>
+                                <button type="button" class="btn btn-outline-success rounded-pill px-3 mr-2"
+                                    th:data-id="${product.id}" th:data-name="${product.name}"
+                                    th:onclick="addToCart(this.dataset.id, 1, this.dataset.name)">
+                                    <i class="fa-solid fa-cart-plus"></i>
+                                </button>
+                                <button type="button" class="btn btn-outline-dark rounded-pill px-4"
+                                    th:data-id="${product.id}" th:data-name="${product.name}"
+                                    th:onclick="buyNow(this.dataset.id, this.dataset.name, this)">
+                                    Buy Now
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+
+
+
+                </div>
+
+        </div>
+        </section>
+
+        </div>
+
+    </main>
+    <div th:replace="~{customer/layout/footer :: footer}"></div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const searchForm = document.getElementById('searchForm');
+            const keywordInput = document.getElementById('keywordInput');
+
+            searchForm.addEventListener('submit', function (e) {
+                e.preventDefault(); // Ngăn submit mặc định
+
+                const keyword = keywordInput.value.trim();
+                if (!keyword) return;
+
+                const currentPath = window.location.pathname;
+
+                let actionUrl = '/index'; // Mặc định tìm trên trang chủ
+
+                // Nếu đang ở trang danh mục thì tìm trong danh mục đó
+                if (currentPath.includes('/category')) {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const categoryId = urlParams.get('id');
+
+                    if (categoryId) {
+                        actionUrl = `/category?id=${categoryId}`;
+                    }
+                }
+
+                // Tạo URL với keyword
+                const finalUrl = actionUrl + (actionUrl.includes('?') ? '&' : '?') + `keyword=${encodeURIComponent(keyword)}`;
+
+                window.location.href = finalUrl;
+            });
+        });
+    </script>
+    <script>
+
+        fetch('../templates/layout/header.html')
+            .then(res => res.text())
+            .then(data => document.getElementById('header').innerHTML = data);
+
+        fetch('../templates/layout/footer.html')
+            .then(res => res.text())
+            .then(data => document.getElementById('footer').innerHTML = data);
+    </script>
+    <script>
+        $(document).ready(function () {
+
+            $('.list_product').slick({
+                autoplay: true,
+                arrows: true,
+                dots: false,
+                slidesToShow: 3,
+                slidesToScroll: 1,
+                rows: 2,
+                appendArrows: $('.next_prev_slick'),
+                prevArrow: '<button class="btn-slick"><i class="fa-solid fa-arrow-left"></i></button>',
+                nextArrow: '<button class="btn-slick"><i class="fa-solid fa-arrow-right"></i></button>',
+                responsive: [
+                    {
+                        breakpoint: 768,
+                        settings: {
+                            slidesToShow: 2
+                        }
+                    },
+                    {
+                        breakpoint: 480,
+                        settings: {
+                            slidesToShow: 1
+                        }
+                    }
+                ]
+            });
+
+        });
+    </script>
+    <script>
+        $(document).ready(function () {
+
+            $('.list_product_FJAS').slick({
+                autoplay: true,
+                arrows: true,
+                dots: false,
+                slidesToShow: 3,
+                slidesToScroll: 1,
+                rows: 1,
+                appendArrows: $('.next_prev'),
+                prevArrow: '<button class="btn-slick"><i class="fa-solid fa-arrow-left"></i></button>',
+                nextArrow: '<button class="btn-slick"><i class="fa-solid fa-arrow-right"></i></button>',
+                responsive: [
+                    {
+                        breakpoint: 768,
+                        settings: {
+                            slidesToShow: 2
+                        }
+                    },
+                    {
+                        breakpoint: 480,
+                        settings: {
+                            slidesToShow: 1
+                        }
+                    }
+                ]
+            });
+
+        });
+    </script>
+    <script>
+        $(document).ready(function () {
+
+            $('.list_product_fruit_desserts').slick({
+                autoplay: true,
+                arrows: true,
+                dots: false,
+                slidesToShow: 3,
+                slidesToScroll: 1,
+                rows: 1,
+                appendArrows: $('.next_prev_fruit_desserts'),
+                prevArrow: '<button class="btn-slick"><i class="fa-solid fa-arrow-left"></i></button>',
+                nextArrow: '<button class="btn-slick"><i class="fa-solid fa-arrow-right"></i></button>',
+                responsive: [
+                    {
+                        breakpoint: 768,
+                        settings: {
+                            slidesToShow: 2
+                        }
+                    },
+                    {
+                        breakpoint: 480,
+                        settings: {
+                            slidesToShow: 1
+                        }
+                    }
+                ]
+            });
+
+        });
+    </script>
+    <script>
+        let isAdding = false;
+
+
+        function addToCart(productId, quantity, name, isBuyNow = false) {
+            if (isAdding) return;
+            isAdding = true;
+
+            fetch(`/cart/add?productId=${productId}&addQuantity=${quantity}&name=${encodeURIComponent(name)}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+            })
+                .then(response => {
+                    if (!response.ok) throw new Error('Server error');
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        // Cập nhật số lượng giỏ hàng trên Header
+                        const totalEl = document.getElementById("totalProducts");
+                        if (totalEl) totalEl.innerText = data.totalProducts || 0;
+
+                        // XỬ LÝ CHUYỂN HƯỚNG NẾU LÀ BUY NOW
+                        if (isBuyNow) {
+                            window.location.href = '/cart';
+                        } else {
+                            showToast(`Đã thêm ${quantity} "${name}" vào giỏ hàng!`, 'success');
+
+                            // Thêm dòng này để hỗ trợ trang Product Detail reset lại số lượng (nếu có input)
+                            const qtyInput = document.getElementById('quantity');
+                            if (qtyInput) qtyInput.value = 1;
+                        }
+                    } else {
+                        alert("" + (data.message || "Có lỗi khi thêm vào giỏ!"));
+
+                        // Mở khóa UI nếu lỗi (dành cho hàm buyNow)
+                        if (isBuyNow) {
+                            // Lưu ý: Việc này yêu cầu bạn lưu trữ lại btn element, 
+                            // nhưng do kiến trúc gọi hàm chéo, cách an toàn nhất là 
+                            // reload hoặc báo người dùng tự thao tác lại.
+                            console.error("Lỗi khi Buy Now: " + data.message);
+                        }
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert("Lỗi kết nối. Vui lòng thử lại!");
+                })
+                .finally(() => {
+                    isAdding = false;
+                });
+        }
+
+        function showToast(msg, type) {
+            const t = document.createElement('div');
+            t.className = 'alert alert-' + (type === 'success' ? 'success' : 'danger');
+            t.style.cssText = 'position:fixed;top:20px;right:20px;z-index:9999;min-width:250px;';
+            t.innerText = msg;
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 2500);
+        }
+
+        function buyNow(productId, name, btn) {
+
+            const quantity = 1;
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>Đang xử lý...';
+
+            fetch('/cart/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'productId=' + productId
+                    + '&addQuantity=' + quantity
+                    + '&name=' + encodeURIComponent(name)
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        window.location.href = '/cart';
+                    } else {
+                        alert(data.message || 'Không thể thêm vào giỏ hàng!');
+                        btn.disabled = false;
+                        btn.innerHTML = 'Buy Now';
+                    }
+                })
+                .catch(() => {
+                    alert('Lỗi kết nối với server!');
+                    btn.disabled = false;
+                    btn.innerHTML = 'Buy Now';
+                });
+        }
+    </script>
+    <script>
+        // ===== TOGGLE YÊU THÍCH (dùng trên trang chủ / danh mục / chi tiết) =====
+        function toggleFavourite(productId, btn) {
+            fetch('/favourite/toggle?productId=' + productId, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+            })
+                .then(r => r.json())
+                .then(data => {
+                    if (!data.success) {
+                        if (data.message && data.message.includes('đăng nhập')) {
+                            if (confirm('Bạn cần đăng nhập để yêu thích sản phẩm. Đăng nhập ngay?')) {
+                                window.location.href = '/login';
+                            }
+                        } else {
+                            alert(data.message);
+                        }
+                        return;
+                    }
+
+                    const icon = btn.querySelector('i');
+                    if (data.isFavourited) {
+                        btn.classList.add('favourited');
+                        btn.classList.remove('not-favourited');
+                        icon.className = 'fa-solid fa-heart';
+                        btn.title = 'Xóa khỏi yêu thích';
+                    } else {
+                        btn.classList.remove('favourited');
+                        btn.classList.add('not-favourited');
+                        icon.className = 'fa-regular fa-heart';
+                        btn.title = 'Thêm vào yêu thích';
+                    }
+
+                    // Toast notification
+                    showFavToast(data.isFavourited
+                        ? '❤️ Đã thêm vào yêu thích!'
+                        : '🤍 Đã xóa khỏi yêu thích');
+                })
+                .catch(() => alert('Lỗi kết nối!'));
+        }
+
+        // Khởi tạo trạng thái favourite khi trang load (nếu user đã đăng nhập)
+        document.addEventListener('DOMContentLoaded', function () {
+            const favBtns = document.querySelectorAll('.btn-fav[data-product-id]');
+            if (favBtns.length === 0) return;
+
+            // Gọi check từng sản phẩm (có thể tối ưu bằng batch API nếu cần)
+            favBtns.forEach(btn => {
+                const productId = btn.getAttribute('data-product-id');
+                fetch('/favourite/check?productId=' + productId)
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.isFavourited) {
+                            btn.classList.add('favourited');
+                            btn.classList.remove('not-favourited');
+                            const icon = btn.querySelector('i');
+                            if (icon) icon.className = 'fa-solid fa-heart';
+                        }
+                    })
+                    .catch(() => { }); // bỏ qua lỗi
+            });
+        });
+
+        function showFavToast(msg) {
+            const t = document.createElement('div');
+            t.style.cssText = [
+                'position:fixed',
+                'bottom:30px',
+                'left:20px', /* Đã đổi từ right:20px sang left:20px */
+                'z-index:9999',
+                'background:#333',
+                'color:#fff',
+                'padding:10px 20px',
+                'border-radius:24px',
+                'font-size:0.95rem',
+                'box-shadow:0 4px 12px rgba(0,0,0,0.3)',
+                'transition:opacity 0.4s'
+            ].join(';');
+            t.innerText = msg;
+            document.body.appendChild(t);
+            setTimeout(() => { t.style.opacity = '0'; }, 2000);
+            setTimeout(() => t.remove(), 2500);
+        }
+    </script>
+    <div th:replace="~{fragments/chatbot-widget :: chatbot}"></div>
+</body>
+
+</html>

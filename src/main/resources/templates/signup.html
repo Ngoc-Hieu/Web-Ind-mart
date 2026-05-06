@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+
+    <!-- Bootstrap 4 CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css">
+
+    <!-- Slick Carousel CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick-theme.css" />
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- Google Fonts -->
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Italiana&family=Hubballi&family=Ropa+Sans&display=swap">
+
+    <title>Create Account</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Italiana&family=Hubballi&family=Ropa+Sans&display=swap');
+
+        body {
+            margin: 0;
+            background: #111;
+            font-family: "Italiana", serif;
+        }
+
+        .container-login {
+            height: 100vh;
+            display: flex;
+        }
+
+        .left {
+            width: 50%;
+        }
+
+        .left img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .right {
+            width: 50%;
+            background: #eaeaea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .brand {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 30px;
+            text-align: right;
+        }
+
+        .form-box {
+            width: 70%;
+            text-align: center;
+        }
+
+        .title {
+            font-size: 37px;
+            margin-bottom: 40px;
+            letter-spacing: 2px;
+        }
+
+        .form-control {
+            background: #dcdcdc;
+            border: none;
+            border-radius: 0;
+            height: 40px;
+        }
+
+        .form-group label {
+            font-size: 16px;
+        }
+
+        .btn-create {
+            background: #cfcfcf;
+            border: none;
+            border-radius: 20px;
+            padding: 6px 25px;
+        }
+
+        .small-text {
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        a:hover {
+            text-decoration: none;
+            color: #39680364;
+        }
+
+        .text-logo {
+            font-family: 'Italiana', serif;
+            font-size: 30px;
+            color: #333;
+        }
+
+        .text-login {
+            font-size: 28px;
+            text-decoration: none;
+            color: #111;
+        }
+
+
+        .name-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .name-row .form-group {
+            flex: 1;
+            margin-bottom: 15px;
+        }
+
+        .txt_input {
+            font-family: "Ropa Sans", sans-serif;
+        }
+
+        /*-----------------*/
+        label {
+            display: block;
+            width: 100%;
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+
+        .form-control {
+            width: 100%;
+            box-sizing: border-box;
+            border: 1px solid #cccccc;
+            border-radius: 5px;
+            height: 35px;
+            padding: 5px 15px;
+        }
+
+        .form-control:focus {
+            border-color: #66afe9;
+            outline: unset;
+            box-shadow: 0 0 5px #66afe9;
+        }
+
+        #eye {
+            position: absolute;
+            top: 18px;
+            right: 15px;
+            transform: translateY(-50%);
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .error {
+            font-size: 15px;
+            display: inline-block;
+        }
+
+        .eye-icon {
+            position: absolute;
+            top: 50px;
+            right: 15px;
+            transform: translateY(-50%);
+            font-size: 18px;
+            cursor: pointer;
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container-login">
+
+        <div class="left">
+            <img th:src="@{customer/media/login.png}">
+        </div>
+
+        <div class="right">
+
+            <a th:href="@{/index}">
+                <div class="brand text-right text-logo">
+                    IND<br>MART
+                </div>
+            </a>
+
+            <div class="form-box">
+
+                <h2 class="title">Create Account</h2>
+
+                <form th:action="@{/register}" method="post" th:object="${userDto}">
+
+                    <!-- Tên và Họ -->
+                    <div class="row">
+                        <div class="col-md-6 form-group text-left mb-3">
+                            <label for="firstname" class="form-label">First Name:</label>
+                            <input type="text" id="firstname" class="form-control txt_input custom-input"
+                                placeholder="First Name" th:field="*{firstname}">
+                        </div>
+
+                        <div class="col-md-6 form-group text-left mb-3">
+                            <label for="lastname" class="form-label">Last Name:</label>
+                            <input type="text" id="lastname" class="form-control txt_input custom-input"
+                                placeholder="Last Name" th:field="*{lastname}">
+                        </div>
+                    </div>
+
+                    <!-- Username -->
+                    <div class="form-group text-left mb-3">
+                        <label class="form-label">Username:</label>
+                        <input type="text" class="form-control txt_input custom-input" placeholder="Username"
+                            th:field="*{username}">
+                    </div>
+
+                    <!-- Mật khẩu và Xác nhận Mật khẩu -->
+                    <div class="row">
+                        <div class="col-md-6 form-group text-left mb-3">
+                            <label class="form-label">Password:</label>
+                            <div class="password-wrapper">
+                                <input type="password" id="password" class="form-control txt_input custom-input"
+                                    placeholder="Password" th:field="*{password}">
+                                <i id="togglePassword" class="fa-regular fa-eye-slash eye-icon"></i>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 form-group text-left mb-3">
+                            <label class="form-label">Confirm Password:</label>
+                            <div class="password-wrapper">
+                                <input type="password" id="passwordRetype" class="form-control txt_input custom-input"
+                                    placeholder="Confirm Password" th:field="*{passwordRetype}">
+                                <i id="toggleConfirmPassword" class="fa-regular fa-eye-slash eye-icon"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Email và OTP -->
+                    <div class="form-group text-left mb-3">
+                        <label class="form-label fw-semibold">Email</label>
+                        <div class="input-group">
+                            <input type="email" id="email" class="form-control px-3 py-2" placeholder="Email của bạn"
+                                th:field="*{email}" required>
+                            <button class="btn btn-outline-primary px-4" type="button" id="btnSendOtp">Gửi mã</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group text-left mb-3">
+                        <label class="form-label fw-semibold">Mã xác thực (OTP)</label>
+                        <input type="text" name="otpCode" class="form-control px-3 py-2"
+                            placeholder="Nhập mã 6 số từ Email" required>
+                    </div>
+
+                    <!-- Mobile -->
+                    <div class="form-group text-left mb-4">
+                        <label class="form-label">Mobile:</label>
+                        <input type="text" class="form-control txt_input custom-input" placeholder="Mobile"
+                            th:field="*{mobile}">
+                    </div>
+
+                    <!-- Nút Submit -->
+                    <button type="submit" class="btn btn-create w-100 py-2">Create Account</button>
+
+                </form>
+
+                <p class="small-text">Or</p>
+                <a class="small-text text-login" th:href="@{/login}">Login</a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script>
+    <script>
+        function togglePassword(inputId, eyeId) {
+            const passwordInput = document.getElementById(inputId);
+            const eyeIcon = document.getElementById(eyeId);
+
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                eyeIcon.classList.remove('fa-eye-slash');
+                eyeIcon.classList.add('fa-eye');
+            } else {
+                passwordInput.type = 'password';
+                eyeIcon.classList.remove('fa-eye');
+                eyeIcon.classList.add('fa-eye-slash');
+            }
+        }
+
+        // Gắn sự kiện
+        document.getElementById('togglePassword').addEventListener('click', function () {
+            togglePassword('password', 'togglePassword');
+        });
+
+        document.getElementById('toggleConfirmPassword').addEventListener('click', function () {
+            togglePassword('passwordRetype', 'toggleConfirmPassword');
+        });
+    </script>
+    <script>
+        document.getElementById('btnSendOtp').addEventListener('click', function () {
+            let email = document.getElementById('email').value;
+            if (!email) { alert("Vui lòng nhập email trước!"); return; }
+
+            this.innerText = "Đang gửi...";
+            this.disabled = true;
+
+            fetch('/api/send-otp', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: email })
+            }).then(res => res.json()).then(data => {
+                alert(data.message);
+                document.getElementById('btnSendOtp').innerText = "Đã gửi mã";
+            }).catch(err => {
+                alert("Lỗi khi gửi mail!");
+                document.getElementById('btnSendOtp').disabled = false;
+                document.getElementById('btnSendOtp').innerText = "Gửi lại OTP";
+            });
+        });
+    </script>
+</body>
+
+</html>

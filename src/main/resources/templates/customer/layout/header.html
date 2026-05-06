@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+
+<head th:fragment="head">
+
+</head>
+<header th:fragment="header" class="bg-white border-bottom shadow-sm sticky-top">
+    <style>
+        .footer-custom {
+            background-color: #7C9F37;
+        }
+
+        i {
+            margin-right: 5px;
+        }
+
+        a {
+            color: #111111;
+            text-decoration: none;
+            font-family: "Italiana", serif;
+        }
+
+        .background:hover {
+            background-color: #C4D5B1;
+        }
+
+        .background {
+            font-size: 20px;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .background:hover {
+            background-color: #C4D5B1;
+        }
+
+        .logo {
+            font-size: 30px;
+            font-weight: bold;
+        }
+
+        a:hover {
+            color: #7C9F37;
+            text-decoration: none;
+        }
+
+        .click:hover {
+            background-color: #d4eea1;
+            text-decoration: none;
+            color: white;
+            border-radius: 15px;
+        }
+    </style>
+    <div class="container">
+
+        <div class="row align-items-center py-3">
+
+            <div class="col-lg-3 col-md-3 text-center text-md-start">
+                <a th:href="@{/index}" class="navbar-brand text-dark">
+                    <p class="logo mb-0">IND MART</p>
+                </a>
+            </div>
+
+
+            <div class="col-lg-6 col-md-6 d-flex justify-content-center">
+                <div class="input-group" style="max-width: 480px;">
+                    <form id="searchForm" method="get" class="d-flex flex-grow-1">
+                        <input type="text" id="keywordInput" name="keyword" class="form-control" placeholder="Search"
+                            th:value="${keyword}">
+
+                        <button class="btn btn-outline-success" type="submit">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+
+
+            <div class="col-lg-3 col-md-3 text-center text-md-end">
+                <div class="d-flex justify-content-center justify-content-md-end gap-3 align-items-center">
+
+
+                    <div th:unless="${isLogin}" class="d-flex gap-3">
+                        <a th:href="@{/login}" class="nav-link text-dark fw-medium click">Sign in</a>
+                        <a th:href="@{/signup}" class="nav-link text-dark fw-medium click">Sign up</a>
+                    </div>
+
+
+                    <div th:if="${isLogin}" class="d-flex align-items-center gap-3">
+
+                        <a th:href="@{/account}" class="nav-link text-dark fw-medium click d-flex align-items-center">
+
+                            <span
+                                th:text="${loginedUser?.firstName} + ' ' + ${loginedUser?.lastName} ?: ${loginedUser?.username}"></span>
+                        </a>
+
+
+                        <a th:href="@{/logout}" class="nav-link text-danger fw-medium click"
+                            onclick="return confirm('Bạn có chắc chắn muốn đăng xuất?')">
+                            Logout
+                        </a>
+
+
+                    </div>
+
+                    <a th:href="@{/cart}" class="nav-link text-dark fw-medium position-relative click">
+                        Cart
+                        <span id="totalProducts"
+                            class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-dark"
+                            style="color: white;" th:text="${totalProducts} ?: 0">
+                        </span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="row">
+            <div class="col-12">
+                <nav class="d-flex justify-content-center flex-wrap gap-4 py-3">
+                    <ul class="list-unstyled d-flex flex-wrap gap-4 mb-0">
+                        <li class="nav-item" th:if="${isLogin}">
+                            <a class="nav-link fw-medium text-dark click" th:href="@{/favourites}">
+                                <span> Favourite product</span>
+                            </a>
+                        </li>
+                        <li><a th:href="@{/on-sale}" class="nav-link fw-medium text-dark click">On Sale</a></li>
+                        <li><a th:href="@{/categories}" class="nav-link fw-medium text-dark click">Other Categories</a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+
+    </div>
+</header>
+
+
+</html>

@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="Responsive Admin &amp; Dashboard Template based on Bootstrap 5">
+    <meta name="author" content="AdminKit">
+    <meta name="keywords"
+        content="adminkit, bootstrap, bootstrap 5, admin, dashboard, template, responsive, css, sass, html, theme, front-end, ui kit, web">
+
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link rel="shortcut icon" th:href="@{/administrator/img/icons/icon-48x48.png}" />
+    <link rel="canonical" th:href="@{/admin/blank}" />
+
+    <title th:text="${title} ?: 'Trang quản trị'">Trang quản trị</title>
+
+    <link th:href="@{/administrator/css/app.css}" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <!-- Các file CSS -->
+    <!-- Custom CSS -->
+    <link th:href="@{/administrator/assets/extra-libs/c3/c3.min.css}" rel="stylesheet">
+    <link th:href="@{/administrator/assets/libs/chartist/dist/chartist.min.css}" rel="stylesheet">
+    <link th:href="@{/administrator/assets/extra-libs/jvector/jquery-jvectormap-2.0.2.css}" rel="stylesheet" />
+    <!-- Custom CSS -->
+    <link th:href="@{/administrator/dist/css/style.min.css}" rel="stylesheet">
+    <link th:href="@{/administrator/dist/css/simplePagination.css}" rel="stylesheet">
+    <link th:href="@{/administrator/scss/style.scss}" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/administrator/assets/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/administrator/assets/css/style.css}">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+</head>
+
+<body th:attr="data-user-role=${#authorization.expression('hasAuthority(''ADMIN'')') ? 'ADMIN' : 
+               (#authorization.expression('hasAuthority(''STAFF'')') ? 'STAFF' : 'CUSTOMER')}">
+    <div class="wrapper">
+        <nav id="sidebar" class="sidebar js-sidebar">
+            <div class="sidebar-content js-simplebar">
+                <a class="sidebar-brand" th:href="@{/admin}">
+                    <span class="align-middle">Admin</span>
+                </a>
+
+                <ul class="sidebar-nav">
+                    <li class="sidebar-header">Trang quản trị</li>
+
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" th:href="@{/admin}">
+                            <i class="align-middle" data-feather="sliders"></i>
+                            <span class="align-middle">Trang chủ</span>
+                        </a>
+                    </li>
+
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" th:href="@{/staff/profile}">
+                            <i class="align-middle" data-feather="user"></i>
+                            <span class="align-middle">Thông tin cá nhân</span>
+                        </a>
+                    </li>
+
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" th:href="@{/logout}">
+                            <i class="align-middle" data-feather="log-out"></i>
+                            <span class="align-middle">Đăng xuất</span>
+                        </a>
+                    </li>
+
+
+
+                    <li class="sidebar-item active">
+                        <a class="sidebar-link" th:href="@{/admin/category}">
+                            <i class="align-middle" data-feather="list"></i>
+                            <span class="align-middle">Quản lý danh mục</span>
+                        </a>
+                    </li>
+
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" th:href="@{/staff/product}">
+                            <i class="align-middle" data-feather="shopping-bag"></i>
+                            <span class="align-middle">Quản lý sản phẩm</span>
+                        </a>
+                    </li>
+
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" th:href="@{/admin/account}">
+                            <i class="align-middle" data-feather="users"></i>
+                            <span class="align-middle">Quản lý tài khoản</span>
+                        </a>
+                    </li>
+
+
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" th:href="@{/admin/coupon}">
+                            <i class="fa-solid fa-tags"></i>
+                            <span class="align-middle">Quản lý mã giảm giá</span>
+                        </a>
+                    </li>
+
+                </ul>
+
+
+            </div>
+        </nav>
+
+        <div class="main">
+            <nav class="navbar navbar-expand navbar-light navbar-bg">
+                <a class="sidebar-toggle js-sidebar-toggle">
+                    <i class="hamburger align-self-center"></i>
+                </a>
+
+                <div class="navbar-collapse collapse">
+                    <ul class="navbar-nav navbar-align">
+                        <!-- Notifications -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-icon dropdown-toggle" href="#" id="alertsDropdown" data-bs-toggle="dropdown">
+                                <div class="position-relative">
+                                    <i class="align-middle" data-feather="bell"></i>
+                                    <span class="indicator">4</span>
+                                </div>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end py-0"
+                                aria-labelledby="alertsDropdown">
+                                <div class="dropdown-menu-header">4 New Notifications</div>
+                                <div class="list-group">
+                                    <a href="#" class="list-group-item">
+                                        <div class="row g-0 align-items-center">
+                                            <div class="col-2">
+                                                <i class="text-danger" data-feather="alert-circle"></i>
+                                            </div>
+                                            <div class="col-10">
+                                                <div class="text-dark">Update completed</div>
+                                                <div class="text-muted small mt-1">Restart server 12 to complete the
+                                                    update.</div>
+                                                <div class="text-muted small mt-1">30m ago</div>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                                <div class="dropdown-menu-footer">
+                                    <a href="#" class="text-muted">Show all notifications</a>
+                                </div>
+                            </div>
+                        </li>
+
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle d-none d-sm-inline-block" href="#"
+                                data-bs-toggle="dropdown">
+                                <img th:src="${loginedUser?.avatar != null} ? @{/UploadFiles/{path}(path=${loginedUser.avatar})} : @{/customer/img/default-avatar.png}"
+                                    width="32" height="32" class="avatar img-fluid rounded me-1" alt="Admin" />
+                                <span class="text-dark" th:text="${adminName} ?: 'Admin User'">Manager</span>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-end">
+                                <a class="dropdown-item" th:href="@{/admin/profile}"><i class="align-middle me-1"
+                                        data-feather="user"></i> Profile</a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" th:href="@{/logout}"><i class="align-middle me-1"
+                                        data-feather="log-out"></i> Log out</a>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <main class="content">
+                <div class="container-fluid p-0">
+                    <h2 class="page-title text-truncate text-dark font-weight-medium mb-3">
+                        Quản lý danh mục
+                    </h2>
+
+                    <div th:if="${successMessage != null}" class="alert alert-success" th:text="${successMessage}">
+                    </div>
+                    <div th:if="${errorMessage != null}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-md-3">
+                                    <a th:href="@{/admin/category/add}" class="btn btn-primary">Thêm mới</a>
+                                </div>
+
+                                <div class="col-md-9">
+                                    <div class="form-group mb-4">
+                                        <form method="get" th:action="@{/admin/category}" class="form-inline mb-3">
+                                            <input type="hidden" name="column" th:value="${column}">
+                                            <input type="hidden" name="direction" th:value="${direction}">
+                                            <input type="hidden" name="page" th:value="${currentPage}">
+                                            <div class="form-group mr-2">
+                                                <select name="size" class="form-control" onchange="this.form.submit()">
+                                                    <option th:value="3" th:selected="${pageSize==3}">3</option>
+                                                    <option th:value="5" th:selected="${pageSize==5}">5</option>
+                                                    <option th:value="7" th:selected="${pageSize==7}">7</option>
+                                                    <option th:value="11" th:selected="${pageSize==11}">11</option>
+                                                </select>
+                                            </div>
+                                            <div class="form-group mr-2">
+                                                <input type="text" class="form-control" name="name"
+                                                    placeholder="Search name..." th:value="${name}">
+                                            </div>
+
+                                            <div class="form-group mr-2">
+                                                <input type="date" class="form-control" name="fromDate"
+                                                    th:value="${fromDate != null ? #temporals.format(fromDate, 'yyyy-MM-dd') : ''}">
+                                            </div>
+
+                                            <div class="form-group mr-2">
+                                                <input type="date" class="form-control" name="toDate"
+                                                    th:value="${toDate != null ? #temporals.format(toDate, 'yyyy-MM-dd') : ''}">
+                                            </div>
+
+                                            <button type="submit" class="btn btn-primary">Search</button>
+
+                                            <a class="btn btn-outline-secondary ml-2"
+                                                th:href="@{/admin/category}">Reset</a>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive">
+
+
+
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">No.</th>
+
+                                            <th scope="col">
+                                                <a th:href="@{/admin/category(
+															page=${currentPage},
+															size=${pageSize},
+															column='id',
+															direction=${direction == 'asc' ? 'desc' : 'asc'})}">ID</a>
+                                                <small th:if="${column=='id'}" th:text="|(${direction ?: 'ASC'})|">
+                                                </small>
+                                            </th>
+
+                                            <th scope="col">
+                                                <a th:href="@{/admin/category(
+															page=${currentPage},
+															size=${pageSize},
+															column='parentCategory.name',
+															direction=${direction == 'asc' ? 'desc' : 'asc'})}">Parent category</a>
+                                                <small th:if="${column=='parentCategory.name'}"
+                                                    th:text="|(${direction ?: 'ASC'})|">
+                                                </small>
+
+
+                                            </th>
+
+                                            <th scope="col">
+                                                <a th:href="@{/admin/category(
+															page=${currentPage},
+															size=${pageSize},
+															column='name',
+															direction=${direction == 'asc' ? 'desc' : 'asc'})}">Name</a>
+                                                <small th:if="${column=='name'}" th:text="|(${direction ?: 'ASC'})|">
+                                                </small>
+                                            </th>
+
+                                            <th scope="col">Avatar</th>
+
+                                            <th scope="col">Create by</th>
+                                            <th scope="col">Update by</th>
+
+                                            <th scope="col">
+                                                <a th:href="@{/admin/category(
+															page=${currentPage},
+															size=${pageSize},
+															column='createDate',
+															direction=${direction == 'asc' ? 'desc' : 'asc'})}">Create date</a>
+                                                <small th:if="${column=='createDate'}"
+                                                    th:text="|(${direction ?: 'ASC'})|">
+                                                </small>
+                                            </th>
+
+                                            <th scope="col">Update date</th>
+                                            <th scope="col">Status</th>
+                                            <th scope="col">Description</th>
+                                            <th scope="col">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+
+                                        <tr th:each="category, loop : ${categories}">
+                                            <td scope="col" th:text="${loop.index + 1}"></td>
+                                            <td scope="col" th:text="${category.id}"></td>
+                                            <!-- th:if="${category.parentCategory != null}" -->
+                                            <td scope="col" th:text="${category.parentCategory != null ? 
+														category.parentCategory.name : 'Super category'}"></td>
+
+                                            <td scope="col" th:text="${category.name}"></td>
+                                            <td><img width="30" height="30"
+                                                    th:src="@{'/UploadFiles/' + ${category.avatar}}" /></td>
+                                            <td scope="col" th:if="${category.createBy != null}"
+                                                th:text="${category.createBy.username}"></td>
+                                            <td th:unless="${category.createBy != null}"></td>
+                                            <td scope="col" th:if="${category.updateBy != null}"
+                                                th:text="${category.updateBy.username}"></td>
+                                            <td th:unless="${category.updateBy != null}"></td>
+                                            <td scope="col" th:if="${category.createDate != null}"
+                                                th:text="${#temporals.format(category.createDate, 'dd-MM-yyyy')}"></td>
+                                            <td th:unless="${category.createDate != null}"></td>
+                                            <td scope="col" th:if="${category.updateDate != null}"
+                                                th:text="${#temporals.format(category.updateDate, 'dd-MM-yyyy')}"></td>
+                                            <td th:unless="${category.updateDate != null}"></td>
+                                            <td scope="col"><span
+                                                    th:text="${category.status} ? 'Active' : 'Inactive'"></span></td>
+                                            <td scope="col" th:text="${category.description}"></td>
+                                            <td scope="col" style="white-space: nowrap"><a
+                                                    th:href="@{/admin/category/edit(id=${category.id})}" role="button"
+                                                    class="btn btn-primary btn-sm">Edit</a> <a
+                                                    th:href="@{/admin/category/delete(id=${category.id})}" role="button"
+                                                    class="btn btn-danger btn-sm"
+                                                    onclick="return confirm('Are you sure?')">Delete</a></td>
+                                        </tr>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <th scope="col">No.</th>
+                                            <th scope="col">Id</th>
+                                            <th scope="col">Parent category</th>
+                                            <th scope="col">Name</th>
+                                            <th scope="col">Avatar</th>
+                                            <th scope="col">Create by</th>
+                                            <th scope="col">Update by</th>
+                                            <th scope="col">Create date</th>
+                                            <th scope="col">Update date</th>
+                                            <th scope="col">Status</th>
+                                            <th scope="col">Description</th>
+                                            <th scope="col">Actions</th>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+
+                                <div class="row">
+
+
+                                    <div class="col-md-6">
+                                        <ul class="pagination float-right">
+                                            <!-- Previous -->
+                                            <li class="page-item"
+                                                th:classappend="${categoriesPage.first} ? ' disabled' : ''">
+                                                <a class="page-link" th:href="@{/admin/category(
+														page=${currentPage-1}, 
+														size=${pageSize},
+														column=${column},
+														direction=${direction},
+														name=${name},
+														fromDate=${fromDate != null ? #temporals.format(fromDate, 'yyyy-MM-dd') : null},
+														toDate=${toDate != null ? #temporals.format(toDate, 'yyyy-MM-dd') : null})}">Previous
+                                                </a>
+                                            </li>
+
+                                            <!-- Page numbers -->
+                                            <li class="page-item"
+                                                th:each="i : ${#numbers.sequence(0, categoriesPage.totalPages-1)}"
+                                                th:classappend="${i}==${currentPage} ? ' active' : ''">
+                                                <a class="page-link" th:text="${i+1}" th:href="@{/admin/category(
+														page=${i}, 
+														size=${pageSize},
+														column=${column},
+														direction=${direction},
+														name=${name},
+														fromDate=${fromDate != null ? #temporals.format(fromDate, 'yyyy-MM-dd') : null},
+														toDate=${toDate != null ? #temporals.format(toDate, 'yyyy-MM-dd') : null})}">
+                                                </a>
+                                            </li>
+
+                                            <!-- Next -->
+                                            <li class="page-item"
+                                                th:classappend="${categoriesPage.last} ? ' disabled' : ''">
+                                                <a class="page-link" th:href="@{/admin/category(
+															page=${currentPage+1}, 
+															size=${pageSize},
+															column=${column},
+															direction=${direction},
+															name=${name},
+															fromDate=${fromDate != null ? #temporals.format(fromDate, 'yyyy-MM-dd') : null},
+															toDate=${toDate != null ? #temporals.format(toDate, 'yyyy-MM-dd') : null})}">Next
+                                                </a>
+                                            </li>
+
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-3">
+                                <a th:href="@{/admin}" class="btn btn-secondary">Về lại trang chủ</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <footer class="footer">
+                <div class="container-fluid">
+                    <div class="row text-muted">
+                        <div class="col-6 text-start">
+                            <p class="mb-0">
+                                © 2026
+                                <a class="text-muted" href="https://adminkit.io/"
+                                    target="_blank"><strong>AdminKit</strong></a>
+                            </p>
+                        </div>
+                        <div class="col-6 text-end">
+                            <ul class="list-inline">
+                                <li class="list-inline-item"><a class="text-muted" href="#">Support</a></li>
+                                <li class="list-inline-item"><a class="text-muted" href="#">Help Center</a></li>
+                                <li class="list-inline-item"><a class="text-muted" href="#">Privacy</a></li>
+                                <li class="list-inline-item"><a class="text-muted" href="#">Terms</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script th:src="@{/administrator/js/app.js}"></script>
+    <script th:src="@{/administrator/assets/extra-libs/c3/d3.min.js}"></script>
+    <script th:src="@{/administrator/assets/extra-libs/c3/c3.min.js}"></script>
+    <script th:src="@{/administrator/assets/libs/chartist/dist/chartist.min.js}"></script> -->
+    <script
+        th:src="@{/administrator/assets/libs/chartist-plugin-tooltips/dist/chartist-plugin-tooltip.min.js}"></script>
+    <script th:src="@{/administrator/assets/extra-libs/jvector/jquery-jvectormap-2.0.2.min.js}"></script>
+    <script th:src="@{/administrator/assets/extra-libs/jvector/jquery-jvectormap-world-mill-en.js}"></script>
+    <script th:src="@{/administrator/dist/js/pages/dashboards/dashboard1.min.js}"></script>
+    <div th:replace="~{fragments/chatbot-widget :: chatbot}"></div>
+</body>
+
+</html>

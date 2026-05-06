@@ -1,0 +1,859 @@
+<!--
+  ╔══════════════════════════════════════════════════════════════╗
+  ║  chatbot-widget.html  –  AI Chatbot Fragment (Thymeleaf)     ║
+  ║  Đặt tại: src/main/resources/templates/fragments/            ║
+  ║                                                              ║
+  ║  CÁCH NHÚNG vào bất kỳ trang nào (cuối <body>):             ║
+  ║    <div th:replace="~{fragments/chatbot-widget :: chatbot}"> ║
+  ║    </div>                                                    ║
+  ╚══════════════════════════════════════════════════════════════╝
+-->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<body>
+    <th:block th:fragment="chatbot">
+
+        <!-- ══════════════════════════════════════════
+     FONTS & ICON CDN
+═══════════════════════════════════════════ -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+        <!-- ══════════════════════════════════════════
+     STYLES
+═══════════════════════════════════════════ -->
+        <style>
+            /* ─── Variables ─────────────────────────────── */
+            :root {
+                --cb-font: 'Nunito', sans-serif;
+
+                /* Role Colors (overridden by JS) */
+                --cb-primary: #22c55e;
+                /* CUSTOMER – green */
+                --cb-primary-dk: #16a34a;
+                --cb-primary-rgb: 34, 197, 94;
+
+                /* Layout */
+                --cb-w: 370px;
+                --cb-h: 500px;
+                --cb-r: 18px;
+
+                /* Bubbles */
+                --cb-bot-bg: #f0fdf4;
+                --cb-bot-txt: #166534;
+                --cb-user-bg: var(--cb-primary);
+                --cb-user-txt: #fff;
+
+                /* Shadows */
+                --cb-shadow: 0 20px 60px rgba(0, 0, 0, .18), 0 4px 16px rgba(0, 0, 0, .08);
+            }
+
+            /* ─── Toggle Button ──────────────────────────── */
+            #cb-toggle {
+                position: fixed;
+                bottom: 26px;
+                right: 26px;
+                width: 58px;
+                height: 58px;
+                border-radius: 50%;
+                background: linear-gradient(135deg, var(--cb-primary), var(--cb-primary-dk));
+                border: none;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 10000;
+                box-shadow: 0 6px 24px rgba(var(--cb-primary-rgb), .45);
+                transition: transform .28s cubic-bezier(.34, 1.56, .64, 1), box-shadow .28s;
+            }
+
+            #cb-toggle:hover {
+                transform: scale(1.12);
+                box-shadow: 0 10px 32px rgba(var(--cb-primary-rgb), .6);
+            }
+
+            #cb-toggle i {
+                color: #fff;
+                font-size: 22px;
+                transition: all .25s;
+            }
+
+            #cb-toggle .icon-close {
+                display: none;
+            }
+
+            #cb-toggle.open .icon-chat {
+                display: none;
+            }
+
+            #cb-toggle.open .icon-close {
+                display: block;
+            }
+
+            /* Badge */
+            #cb-badge {
+                position: absolute;
+                top: 2px;
+                right: 2px;
+                width: 14px;
+                height: 14px;
+                background: #ef4444;
+                border: 2px solid #fff;
+                border-radius: 50%;
+                display: none;
+            }
+
+            #cb-badge.show {
+                display: block;
+            }
+
+            /* ─── Chat Window ────────────────────────────── */
+            #cb-window {
+                position: fixed;
+                bottom: 96px;
+                right: 26px;
+                width: var(--cb-w);
+                max-height: var(--cb-h);
+                background: #fff;
+                border-radius: var(--cb-r);
+                box-shadow: var(--cb-shadow);
+                display: flex;
+                flex-direction: column;
+                z-index: 9999;
+                overflow: hidden;
+                opacity: 0;
+                transform: translateY(20px) scale(.96);
+                pointer-events: none;
+                transition: opacity .28s ease, transform .28s cubic-bezier(.34, 1.3, .64, 1);
+                font-family: var(--cb-font);
+            }
+
+            #cb-window.open {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                pointer-events: auto;
+            }
+
+            /* ─── Header ─────────────────────────────────── */
+            #cb-header {
+                background: linear-gradient(120deg, var(--cb-primary), var(--cb-primary-dk));
+                padding: 13px 16px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                flex-shrink: 0;
+                user-select: none;
+            }
+
+            .cb-avatar {
+                width: 38px;
+                height: 38px;
+                background: rgba(255, 255, 255, .22);
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 18px;
+                flex-shrink: 0;
+            }
+
+            .cb-title {
+                flex: 1;
+            }
+
+            .cb-title h4 {
+                margin: 0;
+                color: #fff;
+                font-size: 14.5px;
+                font-weight: 700;
+                line-height: 1.2;
+            }
+
+            .cb-title small {
+                color: rgba(255, 255, 255, .75);
+                font-size: 11.5px;
+            }
+
+            .cb-status {
+                width: 9px;
+                height: 9px;
+                background: #a7f3d0;
+                border-radius: 50%;
+                box-shadow: 0 0 0 2px rgba(255, 255, 255, .3);
+                animation: pulse-dot 2s infinite;
+            }
+
+            @keyframes pulse-dot {
+
+                0%,
+                100% {
+                    box-shadow: 0 0 0 2px rgba(255, 255, 255, .3);
+                }
+
+                50% {
+                    box-shadow: 0 0 0 5px rgba(255, 255, 255, .1);
+                }
+            }
+
+            /* Role badge in header */
+            #cb-role-badge {
+                padding: 2px 8px;
+                border-radius: 20px;
+                background: rgba(255, 255, 255, .2);
+                color: #fff;
+                font-size: 10px;
+                font-weight: 700;
+                letter-spacing: .6px;
+                text-transform: uppercase;
+            }
+
+            /* ─── Body ───────────────────────────────────── */
+            #cb-body {
+                flex: 1;
+                overflow-y: auto;
+                padding: 14px 12px;
+                background: #f8faf9;
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+                scroll-behavior: smooth;
+                min-height: 0;
+                max-height: 340px;
+            }
+
+            #cb-body::-webkit-scrollbar {
+                width: 4px;
+            }
+
+            #cb-body::-webkit-scrollbar-track {
+                background: transparent;
+            }
+
+            #cb-body::-webkit-scrollbar-thumb {
+                background: #d1d5db;
+                border-radius: 4px;
+            }
+
+            /* ─── Messages ───────────────────────────────── */
+            .cb-msg-row {
+                display: flex;
+                align-items: flex-end;
+                gap: 7px;
+                animation: cb-slide-in .2s ease;
+            }
+
+            @keyframes cb-slide-in {
+                from {
+                    opacity: 0;
+                    transform: translateY(8px);
+                }
+
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .cb-msg-row.user {
+                flex-direction: row-reverse;
+            }
+
+            .cb-msg-ico {
+                width: 28px;
+                height: 28px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 13px;
+                flex-shrink: 0;
+                background: var(--cb-primary);
+                color: #fff;
+            }
+
+            .cb-msg-row.bot .cb-msg-ico {
+                background: var(--cb-primary);
+            }
+
+            .cb-msg-row.user .cb-msg-ico {
+                background: #e2e8f0;
+                color: #64748b;
+            }
+
+            .cb-bubble {
+                max-width: 82%;
+                padding: 9px 13px;
+                border-radius: 16px;
+                font-size: 13.5px;
+                line-height: 1.55;
+                word-break: break-word;
+                white-space: pre-wrap;
+            }
+
+            .cb-msg-row.bot .cb-bubble {
+                background: var(--cb-bot-bg);
+                color: var(--cb-bot-txt);
+                border-bottom-left-radius: 4px;
+                box-shadow: 0 1px 4px rgba(0, 0, 0, .06);
+            }
+
+            .cb-msg-row.user .cb-bubble {
+                background: var(--cb-user-bg);
+                color: var(--cb-user-txt);
+                border-bottom-right-radius: 4px;
+            }
+
+            /* Markdown-like formatting */
+            .cb-bubble strong {
+                font-weight: 700;
+            }
+
+            .cb-bubble em {
+                font-style: italic;
+            }
+
+            .cb-bubble a {
+                color: inherit;
+                text-decoration: underline;
+            }
+
+            .cb-bubble ul,
+            .cb-bubble ol {
+                margin: 4px 0 4px 16px;
+                padding: 0;
+            }
+
+            .cb-bubble li {
+                margin: 2px 0;
+            }
+
+            .cb-bubble code {
+                background: rgba(0, 0, 0, .08);
+                padding: 1px 5px;
+                border-radius: 4px;
+                font-size: 12px;
+                font-family: 'Courier New', monospace;
+            }
+
+            /* Timestamp */
+            .cb-time {
+                font-size: 10px;
+                color: #94a3b8;
+                text-align: center;
+                margin: 4px 0 0;
+            }
+
+            /* ─── Typing indicator ───────────────────────── */
+            #cb-typing {
+                display: none;
+                align-items: flex-end;
+                gap: 7px;
+            }
+
+            #cb-typing.show {
+                display: flex;
+            }
+
+            .cb-typing-bubble {
+                background: var(--cb-bot-bg);
+                border-radius: 16px;
+                border-bottom-left-radius: 4px;
+                padding: 10px 15px;
+                display: flex;
+                gap: 4px;
+                align-items: center;
+            }
+
+            .cb-dot {
+                width: 7px;
+                height: 7px;
+                background: var(--cb-primary);
+                border-radius: 50%;
+                opacity: .4;
+                animation: cb-bounce .9s infinite;
+            }
+
+            .cb-dot:nth-child(2) {
+                animation-delay: .15s;
+            }
+
+            .cb-dot:nth-child(3) {
+                animation-delay: .3s;
+            }
+
+            @keyframes cb-bounce {
+
+                0%,
+                60%,
+                100% {
+                    transform: translateY(0);
+                    opacity: .4;
+                }
+
+                30% {
+                    transform: translateY(-5px);
+                    opacity: 1;
+                }
+            }
+
+            /* ─── Quick Suggestions ──────────────────────── */
+            #cb-suggestions {
+                padding: 8px 12px 4px;
+                display: flex;
+                gap: 6px;
+                flex-wrap: wrap;
+                background: #f8faf9;
+                border-top: 1px solid #e8f5e9;
+                flex-shrink: 0;
+            }
+
+            .cb-chip {
+                padding: 5px 11px;
+                border: 1.5px solid var(--cb-primary);
+                color: var(--cb-primary-dk);
+                background: #fff;
+                border-radius: 20px;
+                font-size: 11.5px;
+                font-family: var(--cb-font);
+                cursor: pointer;
+                transition: all .18s;
+                font-weight: 600;
+                white-space: nowrap;
+            }
+
+            .cb-chip:hover {
+                background: var(--cb-primary);
+                color: #fff;
+                transform: translateY(-1px);
+            }
+
+            /* ─── Footer (Input) ─────────────────────────── */
+            #cb-footer {
+                display: flex;
+                align-items: center;
+                padding: 10px 12px;
+                gap: 8px;
+                background: #fff;
+                border-top: 1px solid #e5e7eb;
+                flex-shrink: 0;
+            }
+
+            #cb-input {
+                flex: 1;
+                border: 1.5px solid #e2e8f0;
+                border-radius: 22px;
+                padding: 9px 14px;
+                font-size: 13.5px;
+                font-family: var(--cb-font);
+                outline: none;
+                background: #f8fafc;
+                transition: border-color .2s, background .2s;
+                resize: none;
+                max-height: 80px;
+                min-height: 38px;
+                line-height: 1.4;
+            }
+
+            #cb-input:focus {
+                border-color: var(--cb-primary);
+                background: #fff;
+            }
+
+            #cb-send {
+                width: 38px;
+                height: 38px;
+                border-radius: 50%;
+                background: var(--cb-primary);
+                border: none;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: #fff;
+                font-size: 15px;
+                flex-shrink: 0;
+                transition: background .2s, transform .18s;
+            }
+
+            #cb-send:hover {
+                background: var(--cb-primary-dk);
+                transform: scale(1.08);
+            }
+
+            #cb-send:disabled {
+                background: #cbd5e1;
+                cursor: not-allowed;
+                transform: none;
+            }
+
+            /* ─── Responsive ─────────────────────────────── */
+            @media (max-width: 450px) {
+                #cb-window {
+                    width: calc(100vw - 16px);
+                    right: 8px;
+                }
+
+                #cb-toggle {
+                    right: 16px;
+                    bottom: 16px;
+                }
+            }
+        </style>
+
+        <!-- ══════════════════════════════════════════
+     HTML STRUCTURE
+═══════════════════════════════════════════ -->
+
+        <!-- Toggle Button -->
+        <button id="cb-toggle" title="Trợ lý AI" aria-label="Mở chatbot" th:if="${isLogin}">
+            <i class="fas fa-robot icon-chat"></i>
+            <i class="fas fa-times icon-close"></i>
+            <span id="cb-badge"></span>
+        </button>
+
+        <!-- Chat Window -->
+        <div id="cb-window" role="dialog" aria-label="AI Chatbot" th:if="${isLogin}">
+
+            <!-- Header -->
+            <div id="cb-header">
+                <div class="cb-avatar">🤖</div>
+                <div class="cb-title">
+                    <h4 id="cb-bot-name">Trợ lý AI</h4>
+                    <small id="cb-bot-sub">Đang kết nối...</small>
+                </div>
+                <span id="cb-role-badge"></span>
+                <span class="cb-status"></span>
+            </div>
+
+            <!-- Message Body -->
+            <div id="cb-body">
+                <!-- Messages injected here by JS -->
+                <div id="cb-typing">
+                    <div class="cb-msg-ico">🤖</div>
+                    <div class="cb-typing-bubble">
+                        <div class="cb-dot"></div>
+                        <div class="cb-dot"></div>
+                        <div class="cb-dot"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Suggestions -->
+            <div id="cb-suggestions"></div>
+
+            <!-- Input Footer -->
+            <div id="cb-footer">
+                <textarea id="cb-input" rows="1" placeholder="Nhập tin nhắn..." maxlength="1000"></textarea>
+                <button id="cb-send" title="Gửi">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+
+        </div>
+
+        <!-- ══════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════ -->
+        <script>
+            (function () {
+                'use strict';
+
+                // ── State ─────────────────────────────────────────────────────
+                const state = {
+                    open: false,
+                    loading: false,
+                    role: 'CUSTOMER',
+                    username: 'Khách',
+                    history: [],           // [{role:'user',text:'...'}, {role:'model',text:'...'}]
+                    initialized: false
+                };
+
+                // ── Theme config per role ──────────────────────────────────────
+                const ROLES = {
+                    ADMIN: {
+                        primary: '#f59e0b',
+                        primaryDk: '#d97706',
+                        primaryRgb: '245,158,11',
+                        botBg: '#fffbeb',
+                        botTxt: '#92400e',
+                        userBg: '#f59e0b',
+                        badge: 'ADMIN',
+                        botName: 'Trợ lý Quản trị',
+                        botSub: 'Hỗ trợ Admin 24/7',
+                        greeting: 'Xin chào Admin! Tôi sẵn sàng hỗ trợ bạn quản lý hệ thống. Bạn cần giúp gì?',
+                        avatar: '⚙️',
+                        suggestions: ['Thống kê hôm nay', 'Hướng dẫn thêm tài khoản', 'Quản lý danh mục', 'Báo cáo đơn hàng']
+                    },
+                    STAFF: {
+                        primary: '#0ea5e9',
+                        primaryDk: '#0284c7',
+                        primaryRgb: '14,165,233',
+                        botBg: '#f0f9ff',
+                        botTxt: '#0c4a6e',
+                        userBg: '#0ea5e9',
+                        badge: 'STAFF',
+                        botName: 'Trợ lý Nhân viên',
+                        botSub: 'Hỗ trợ nghiệp vụ',
+                        greeting: 'Chào bạn! Tôi hỗ trợ nghiệp vụ cho nhân viên. Bạn cần hỗ trợ gì hôm nay?',
+                        avatar: '👨‍💼',
+                        suggestions: ['Cập nhật sản phẩm', 'Xử lý đơn hàng', 'Kiểm tra tồn kho', 'Hỗ trợ khách hàng']
+                    },
+                    CUSTOMER: {
+                        primary: '#22c55e',
+                        primaryDk: '#16a34a',
+                        primaryRgb: '34,197,94',
+                        botBg: '#f0fdf4',
+                        botTxt: '#166534',
+                        userBg: '#22c55e',
+                        badge: null,
+                        botName: 'Trợ lý Rau Xanh 🌿',
+                        botSub: 'Luôn sẵn sàng giúp bạn!',
+                        greeting: 'Chào bạn! 🌿 Tôi là trợ lý mua sắm của Rau Xanh. Hỏi tôi về sản phẩm, đơn hàng hay công thức nấu ăn nhé!',
+                        avatar: '🌿',
+                        suggestions: ['Sản phẩm đang bán', 'Theo dõi đơn hàng', 'Cách đặt hàng', 'Gợi ý thực đơn']
+                    }
+                };
+
+                // ── DOM refs ───────────────────────────────────────────────────
+                const $toggle = document.getElementById('cb-toggle');
+                const $window = document.getElementById('cb-window');
+                const $body = document.getElementById('cb-body');
+                const $input = document.getElementById('cb-input');
+                const $send = document.getElementById('cb-send');
+                const $typing = document.getElementById('cb-typing');
+                const $suggestions = document.getElementById('cb-suggestions');
+                const $badge = document.getElementById('cb-badge');
+                const $botName = document.getElementById('cb-bot-name');
+                const $botSub = document.getElementById('cb-bot-sub');
+                const $roleBadge = document.getElementById('cb-role-badge');
+
+                // ── Apply role theme ───────────────────────────────────────────
+                function applyTheme(role) {
+                    const cfg = ROLES[role] || ROLES.CUSTOMER;
+                    const root = document.documentElement;
+                    root.style.setProperty('--cb-primary', cfg.primary);
+                    root.style.setProperty('--cb-primary-dk', cfg.primaryDk);
+                    root.style.setProperty('--cb-primary-rgb', cfg.primaryRgb);
+                    root.style.setProperty('--cb-bot-bg', cfg.botBg);
+                    root.style.setProperty('--cb-bot-txt', cfg.botTxt);
+                    root.style.setProperty('--cb-user-bg', cfg.userBg);
+
+                    $botName.textContent = cfg.botName;
+                    $botSub.textContent = cfg.botSub;
+
+                    if (cfg.badge) {
+                        $roleBadge.textContent = cfg.badge;
+                        $roleBadge.style.display = '';
+                    } else {
+                        $roleBadge.style.display = 'none';
+                    }
+
+                    // Suggestions
+                    renderSuggestions(cfg.suggestions);
+
+                    // Show greeting if first open
+                    if (!state.initialized) {
+                        addMessage('bot', cfg.greeting);
+                        state.initialized = true;
+                    }
+                }
+
+                // ── Initialize: fetch role from backend ───────────────────────
+                async function init() {
+                    try {
+                        const res = await fetch('/api/chatbot/role', { credentials: 'same-origin' });
+                        if (res.ok) {
+                            const data = await res.json();
+                            state.role = data.role || 'CUSTOMER';
+                            state.username = data.username || 'Khách';
+                        }
+                    } catch (_) {
+                        state.role = 'CUSTOMER';
+                    }
+                    applyTheme(state.role);
+                }
+
+                // ── Toggle open/close ──────────────────────────────────────────
+                function toggle() {
+                    state.open = !state.open;
+                    $window.classList.toggle('open', state.open);
+                    $toggle.classList.toggle('open', state.open);
+                    $badge.classList.remove('show');
+
+                    if (state.open) {
+                        setTimeout(() => $input.focus(), 300);
+                        scrollBottom();
+                    }
+                }
+
+                // ── Render suggestions ─────────────────────────────────────────
+                function renderSuggestions(items) {
+                    $suggestions.innerHTML = '';
+                    items.forEach(text => {
+                        const chip = document.createElement('button');
+                        chip.className = 'cb-chip';
+                        chip.textContent = text;
+                        chip.addEventListener('click', () => sendMessage(text));
+                        $suggestions.appendChild(chip);
+                    });
+                }
+
+                // ── Escape HTML ────────────────────────────────────────────────
+                function escHtml(str) {
+                    return str.replace(/[&<>"']/g, m =>
+                        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+                }
+
+                // ── Simple markdown parser ─────────────────────────────────────
+                function parseMarkdown(text) {
+                    let html = escHtml(text);
+                    // Bold **text**
+                    html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+                    // Italic *text*
+                    html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
+                    // Code `text`
+                    html = html.replace(/`(.+?)`/g, '<code>$1</code>');
+                    // Bullet list: lines starting with - or •
+                    html = html.replace(/^[-•]\s(.+)$/gm, '<li>$1</li>');
+                    html = html.replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>');
+                    // Numbered list
+                    html = html.replace(/^\d+\.\s(.+)$/gm, '<li>$1</li>');
+                    // Line breaks
+                    html = html.replace(/\n/g, '<br>');
+                    return html;
+                }
+
+                // ── Add message to UI ──────────────────────────────────────────
+                function addMessage(who, text) {
+                    const row = document.createElement('div');
+                    row.className = `cb-msg-row ${who}`;
+
+                    const icon = document.createElement('div');
+                    icon.className = 'cb-msg-ico';
+                    icon.textContent = who === 'bot'
+                        ? (ROLES[state.role] || ROLES.CUSTOMER).avatar
+                        : '👤';
+
+                    const bubble = document.createElement('div');
+                    bubble.className = 'cb-bubble';
+                    bubble.innerHTML = who === 'bot' ? parseMarkdown(text) : escHtml(text);
+
+                    row.appendChild(icon);
+                    row.appendChild(bubble);
+
+                    // Insert before typing indicator
+                    $body.insertBefore(row, $typing);
+                    scrollBottom();
+                }
+
+                // ── Scroll to bottom ───────────────────────────────────────────
+                function scrollBottom() {
+                    requestAnimationFrame(() => {
+                        $body.scrollTop = $body.scrollHeight;
+                    });
+                }
+
+                // ── Show/hide typing ───────────────────────────────────────────
+                function setTyping(show) {
+                    $typing.classList.toggle('show', show);
+                    $send.disabled = show;
+                    if (show) scrollBottom();
+                }
+
+                // ── Send message ───────────────────────────────────────────────
+                async function sendMessage(text) {
+                    const msg = (text || $input.value).trim();
+                    if (!msg || state.loading) return;
+
+                    $input.value = '';
+                    autoResizeTextarea();
+
+                    // Show user message
+                    addMessage('user', msg);
+
+                    // Hide suggestions after first message
+                    $suggestions.style.display = 'none';
+
+                    // Start loading
+                    state.loading = true;
+                    setTyping(true);
+
+                    try {
+                        const payload = {
+                            message: msg,
+                            history: [...state.history]
+                        };
+
+                        const res = await fetch('/api/chatbot/chat', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            credentials: 'same-origin',
+                            body: JSON.stringify(payload)
+                        });
+
+                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                        const data = await res.json();
+
+                        const reply = data.reply || 'Xin lỗi, không nhận được phản hồi.';
+
+                        // Update history
+                        state.history.push({ role: 'user', text: msg });
+                        state.history.push({ role: 'model', text: reply });
+                        // Keep last 20 entries
+                        if (state.history.length > 20) state.history = state.history.slice(-20);
+
+                        setTyping(false);
+                        addMessage('bot', reply);
+
+                        // Show badge if window is closed
+                        if (!state.open) $badge.classList.add('show');
+
+                    } catch (err) {
+                        setTyping(false);
+                        addMessage('bot', '⚠️ Lỗi kết nối. Vui lòng thử lại sau. (' + err.message + ')');
+                    } finally {
+                        state.loading = false;
+                    }
+                }
+
+                // ── Auto-resize textarea ───────────────────────────────────────
+                function autoResizeTextarea() {
+                    $input.style.height = 'auto';
+                    $input.style.height = Math.min($input.scrollHeight, 80) + 'px';
+                }
+
+                // ── Events ─────────────────────────────────────────────────────
+                $toggle.addEventListener('click', toggle);
+
+                $send.addEventListener('click', () => sendMessage());
+
+                $input.addEventListener('keydown', e => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        sendMessage();
+                    }
+                });
+
+                $input.addEventListener('input', autoResizeTextarea);
+
+                // Close on outside click
+                document.addEventListener('click', e => {
+                    if (state.open &&
+                        !$window.contains(e.target) &&
+                        !$toggle.contains(e.target)) {
+                        toggle();
+                    }
+                });
+
+                // ── Boot ───────────────────────────────────────────────────────
+                init();
+
+            })();
+        </script>
+
+    </th:block>
+</body>
+
+</html>

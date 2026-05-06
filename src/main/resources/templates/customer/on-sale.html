@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} ?: 'IND MART - On Sale'">IND MART - On Sale</title>
+
+    <!-- Bootstrap 4 CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Italiana&family=Hubballi&family=Ropa+Sans&display=swap">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Italiana&family=Hubballi&family=Ropa+Sans&display=swap');
+
+        * {
+            font-family: "Italiana", serif;
+        }
+
+        body {
+            background-color: #f4f7f0;
+        }
+
+        a {
+            color: #111;
+            text-decoration: none;
+        }
+
+        a:hover {
+            color: #7C9F37;
+            text-decoration: none;
+        }
+
+        /* ====== PAGE HERO ====== */
+        .onsale-hero {
+            background: linear-gradient(135deg, #7C9F37 0%, #4a6a1a 100%);
+            padding: 60px 0 40px;
+            color: white;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .onsale-hero::before {
+            content: "🏷️";
+            font-size: 120px;
+            opacity: 0.08;
+            position: absolute;
+            right: 5%;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .onsale-hero h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .onsale-hero p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-family: 'Hubballi', sans-serif;
+        }
+
+        /* ====== COUPON CARD ====== */
+        .coupon-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.07);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            position: relative;
+            display: flex;
+        }
+
+        .coupon-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 30px rgba(124, 159, 55, 0.18);
+        }
+
+        /* Left coloured stripe */
+        .coupon-left {
+            width: 110px;
+            min-width: 110px;
+            background: linear-gradient(160deg, #7C9F37, #4a6a1a);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            padding: 20px 10px;
+            gap: 6px;
+        }
+
+        .coupon-left .discount-value {
+            font-size: 2rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .coupon-left .discount-unit {
+            font-size: 0.9rem;
+            font-family: 'Hubballi', sans-serif;
+            opacity: 0.85;
+        }
+
+        .coupon-left i {
+            font-size: 1.4rem;
+            margin-bottom: 4px;
+        }
+
+        /* Dashed divider */
+        .coupon-divider {
+            width: 2px;
+            background: repeating-linear-gradient(to bottom,
+                    #e2e8f0 0px, #e2e8f0 8px,
+                    transparent 8px, transparent 16px);
+        }
+
+        /* Right body */
+        .coupon-right {
+            flex: 1;
+            padding: 20px 22px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .coupon-code {
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: #1e293b;
+            font-family: 'Courier New', monospace;
+        }
+
+        .coupon-desc {
+            font-size: 0.88rem;
+            color: #64748b;
+            font-family: 'Hubballi', sans-serif;
+            margin: 6px 0 10px;
+        }
+
+        .coupon-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 0.78rem;
+        }
+
+        .coupon-meta .badge-meta {
+            background: #f1f5e8;
+            color: #4a6a1a;
+            border: 1px solid #c8dfa0;
+            border-radius: 20px;
+            padding: 3px 10px;
+            font-family: 'Hubballi', sans-serif;
+            white-space: nowrap;
+        }
+
+        .coupon-meta .badge-meta i {
+            font-size: 0.72rem;
+            margin-right: 3px;
+        }
+
+        .btn-copy {
+            background: #7C9F37;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 7px 18px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-copy:hover {
+            background: #5d7a28;
+        }
+
+        .btn-copy.copied {
+            background: #10b981;
+        }
+
+        /* Ribbon for PERCENT type */
+        .ribbon {
+            position: absolute;
+            top: 12px;
+            right: -2px;
+            background: #e63946;
+            color: white;
+            font-size: 0.7rem;
+            padding: 3px 10px 3px 8px;
+            border-radius: 2px 0 0 2px;
+            font-family: 'Hubballi', sans-serif;
+        }
+
+        .ribbon::after {
+            content: '';
+            position: absolute;
+            right: -8px;
+            top: 0;
+            border-width: 11px 0 11px 8px;
+            border-style: solid;
+            border-color: transparent transparent transparent #e63946;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: #94a3b8;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            display: block;
+            margin-bottom: 20px;
+        }
+
+        /* Toast */
+        #copy-toast {
+            display: none;
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e293b;
+            color: white;
+            padding: 10px 24px;
+            border-radius: 24px;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            z-index: 9999;
+        }
+
+        .section-title {
+            position: relative;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #1e293b;
+            padding-bottom: 12px;
+            margin-bottom: 30px;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: #7C9F37;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+
+<body>
+    <div th:replace="~{customer/layout/header :: header}"></div>
+
+    <!-- Hero Banner -->
+    <div class="onsale-hero">
+        <div class="container">
+            <h1><i class="fa-solid fa-tag me-2"></i>On Sale</h1>
+            <p>Các mã giảm giá đang có hiệu lực – dùng ngay khi thanh toán!</p>
+        </div>
+    </div>
+
+    <!-- Coupon Grid -->
+    <div class="container py-5">
+
+        <h2 class="section-title">
+            <!-- <i class="fa-solid fa-percent me-2" style="color:#7C9F37;"></i> -->
+            Mã Giảm Giá
+            <!-- <span class="ml-2 badge badge-success" style="font-size:1rem;"
+                th:text="${coupons != null ? coupons.size() : 0}">0</span> -->
+        </h2>
+
+        <!-- No coupons -->
+        <div th:if="${coupons == null or coupons.isEmpty()}" class="empty-state">
+            <i class="fa-regular fa-face-sad-tear"></i>
+            <h5>Hiện chưa có mã giảm giá nào </h5>
+            <p>Hãy quay lại sau nhé!</p>
+            <a th:href="@{/index}" class="btn btn-success mt-2">
+                <i class="fa-solid fa-store me-1"></i> Tiếp tục mua sắm
+            </a>
+        </div>
+
+        <!-- Coupon List -->
+        <div th:if="${coupons != null and !coupons.isEmpty()}" class="row">
+            <div th:each="c : ${coupons}" class="col-lg-6 col-md-12 mb-4">
+                <div class="coupon-card">
+
+                    <!-- Ribbon for PERCENT -->
+                    <span th:if="${c.discountType == 'PERCENT'}" class="ribbon">HOT</span>
+
+                    <!-- Left stripe -->
+                    <div class="coupon-left">
+                        <i class="fa-solid fa-tag"></i>
+                        <div class="discount-value" th:text="${c.discountType == 'PERCENT'}
+                                ? ${#numbers.formatDecimal(c.discountValue, 0, 'COMMA', 0, 'POINT')}
+                                : ${#numbers.formatDecimal(c.discountValue / 1000, 0, 'COMMA', 0, 'POINT')}">
+                        </div>
+                        <div class="discount-unit" th:text="${c.discountType == 'PERCENT'} ? '% OFF' : 'K OFF'">
+                        </div>
+                    </div>
+
+                    <!-- Dashed divider -->
+                    <div class="coupon-divider"></div>
+
+                    <!-- Right body -->
+                    <div class="coupon-right">
+                        <div>
+                            <div class="coupon-code" th:text="${c.code}">CODE</div>
+                            <div class="coupon-desc" th:text="${c.description != null and !#strings.isEmpty(c.description)}
+                                    ? ${c.description}
+                                    : 'Áp dụng khi thanh toán tại giỏ hàng'">
+                            </div>
+                            <div class="coupon-meta">
+                                <!-- Giảm bao nhiêu -->
+                                <span class="badge-meta">
+                                    <i class="fa-solid fa-circle-minus"></i>
+                                    <span th:if="${c.discountType == 'PERCENT'}"
+                                        th:text="'Giảm ' + ${#numbers.formatDecimal(c.discountValue, 0, 'COMMA', 0, 'POINT')} + '%'">
+                                    </span>
+                                    <span th:if="${c.discountType != 'PERCENT'}"
+                                        th:text="'Giảm ' + ${#numbers.formatDecimal(c.discountValue, 0, 'COMMA', 0, 'POINT')} + 'đ'">
+                                    </span>
+                                </span>
+
+                                <!-- Min order -->
+                                <span class="badge-meta"
+                                    th:if="${c.minOrder != null and c.minOrder.compareTo(T(java.math.BigDecimal).ZERO) > 0}">
+                                    <i class="fa-solid fa-cart-shopping"></i>
+                                    Đơn từ <span
+                                        th:text="${#numbers.formatDecimal(c.minOrder, 0, 'COMMA', 0, 'POINT')} + 'đ'">
+                                    </span>
+                                </span>
+
+                                <!-- Max discount -->
+                                <span class="badge-meta"
+                                    th:if="${c.maxDiscount != null and c.discountType == 'PERCENT'}">
+                                    <i class="fa-solid fa-arrow-down"></i>
+                                    Tối đa <span
+                                        th:text="${#numbers.formatDecimal(c.maxDiscount, 0, 'COMMA', 0, 'POINT')} + 'đ'">
+                                    </span>
+                                </span>
+
+                                <!-- Expiry date -->
+                                <span class="badge-meta" th:if="${c.endDate != null}">
+                                    <i class="fa-regular fa-calendar"></i>
+                                    HSD: <span th:text="${#temporals.format(c.endDate, 'dd/MM/yyyy')}"></span>
+                                </span>
+
+                                <!-- Remaining uses -->
+                                <span class="badge-meta" th:if="${c.usageLimit != null}">
+                                    <i class="fa-solid fa-ticket"></i>
+                                    Còn <span th:text="${c.usageLimit - c.usedCount}"></span>/<span
+                                        th:text="${c.usageLimit}"></span> lượt
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Copy + Use -->
+                        <div class="d-flex align-items-center justify-content-between mt-3">
+                            <button class="btn-copy" th:data-code="${c.code}"
+                                onclick="copyCode(this.getAttribute('data-code'), this)">
+                                <i class="fa-regular fa-copy mr-1"></i> Sao chép
+                            </button>
+                            <a th:href="@{/cart}" class="btn btn-outline-success btn-sm ml-2">
+                                <i class="fa-solid fa-cart-shopping mr-1"></i> Dùng ngay
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- CTA -->
+        <div class="text-center mt-3" th:if="${coupons != null and !coupons.isEmpty()}">
+            <a th:href="@{/index}" class="btn btn-success btn-lg px-5 shadow-sm">
+                <i class="fa-solid fa-store mr-2"></i> Mua sắm ngay
+            </a>
+        </div>
+    </div>
+
+    <!-- Toast notification -->
+    <div id="copy-toast">✅ Đã sao chép mã!</div>
+
+    <div th:replace="~{customer/layout/footer :: footer}"></div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const searchForm = document.getElementById('searchForm');
+            const keywordInput = document.getElementById('keywordInput');
+            if (searchForm && keywordInput) {
+                searchForm.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    const keyword = keywordInput.value.trim();
+                    if (!keyword) return;
+                    window.location.href = '/index?keyword=' + encodeURIComponent(keyword);
+                });
+            }
+        });
+
+        function copyCode(code, btn) {
+            navigator.clipboard.writeText(code).then(() => {
+                btn.innerHTML = '<i class="fa-solid fa-check mr-1"></i> Đã sao chép!';
+                btn.classList.add('copied');
+
+                const toast = document.getElementById('copy-toast');
+                toast.innerText = '✅ Đã sao chép: ' + code;
+                toast.style.display = 'block';
+                setTimeout(() => { toast.style.display = 'none'; }, 2200);
+
+                setTimeout(() => {
+                    btn.innerHTML = '<i class="fa-regular fa-copy mr-1"></i> Sao chép';
+                    btn.classList.remove('copied');
+                }, 2500);
+            }).catch(() => {
+                // Fallback for older browsers
+                const el = document.createElement('textarea');
+                el.value = code;
+                document.body.appendChild(el);
+                el.select();
+                document.execCommand('copy');
+                document.body.removeChild(el);
+                btn.innerHTML = '<i class="fa-solid fa-check mr-1"></i> Đã sao chép!';
+            });
+        }
+    </script>
+
+    <div th:replace="~{fragments/chatbot-widget :: chatbot}"></div>
+</body>
+
+</html>

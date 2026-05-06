@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Shopping Cart</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css"
+        integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
+    <title th:text="${title}">Trang khach hang</title>
+    <title th:text="${pageTitle} ?: 'IND MART - Home'">IND MART - Home</title>
+
+    <!-- Bootstrap 4 CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css">
+
+    <!-- Slick Carousel CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick-theme.css" />
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- Google Fonts -->
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Italiana&family=Hubballi&family=Ropa+Sans&display=swap">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Italiana&family=Hubballi&family=Ropa+Sans&display=swap');
+
+        /*-----------------------*/
+        .footer-custom {
+            background-color: #7C9F37;
+        }
+
+        i {
+            margin-right: 5px;
+        }
+
+        a {
+            color: #111111;
+            text-decoration: none;
+            font-family: "Italiana", serif;
+        }
+
+        .background:hover {
+            background-color: #C4D5B1;
+        }
+
+        .background {
+            font-size: 20px;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .background:hover {
+            background-color: #C4D5B1;
+        }
+
+        .logo {
+            font-size: 30px;
+            font-weight: bold;
+        }
+
+        a:hover {
+            color: #7C9F37;
+            text-decoration: none;
+        }
+
+        .click:hover {
+            background-color: #d4eea1;
+            text-decoration: none;
+            color: white;
+            border-radius: 15px;
+        }
+
+        /*-----------------------*/
+
+
+        /* Coupon input */
+        .coupon-section .form-control {
+            border-radius: 8px 0 0 8px;
+        }
+
+        .coupon-section .btn-apply {
+            border-radius: 0 8px 8px 0;
+            background: #7C9F37;
+            color: #fff;
+            border: none;
+        }
+
+        .coupon-section .btn-apply:hover {
+            background: #5d7a28;
+        }
+
+        .discount-row {
+            color: #e63946;
+            font-weight: 600;
+        }
+
+        .coupon-badge {
+            display: inline-block;
+            background: #d4edda;
+            border: 1px solid #7C9F37;
+            border-radius: 20px;
+            padding: 2px 12px;
+            font-size: 0.85rem;
+            color: #7C9F37;
+            margin-left: 8px;
+        }
+
+        .coupon-badge .remove-coupon {
+            margin-left: 6px;
+            cursor: pointer;
+            color: #e63946;
+            font-weight: bold;
+        }
+
+        /* Favourite button styles */
+        .btn-fav {
+            border: 2px solid #e63946;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            padding: 0;
+            font-size: 0.9rem;
+        }
+
+        .btn-fav:hover {
+            background: #fff0f0;
+            transform: scale(1.1);
+        }
+
+        .btn-fav.favourited {
+            background: #e63946;
+            color: white;
+        }
+
+        .btn-fav.not-favourited {
+            color: #e63946;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrapper">
+        <header th:replace="~{customer/layout/header :: header}"></header>
+
+        <main class="main">
+            <div class="container mt-5">
+
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item">MY CART</li>
+                    </ol>
+                </nav>
+
+                <div th:if="${totalProducts <= 0}" class="text-center py-5">
+                    <h4>Giỏ hàng của bạn đang trống</h4>
+                    <a th:href="@{/index}" class="btn btn-primary mt-3">Tiếp tục mua sắm</a>
+                </div>
+                <div th:if="${totalProducts > 0}">
+                    <form action="" method="get">
+                        <div class="table-responsive">
+                            <table class="table table-bordered text-center">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>No.</th>
+                                        <th>Product</th>
+                                        <th>Price</th>
+                                        <th>Quantity</th>
+                                        <th>Subtotal</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="cartProduct, loop : ${cart.items}">
+                                        <td th:text="${loop.index + 1}"></td>
+                                        <td>
+                                            <img th:src="${cartProduct.avatar} != null ?
+														@{/UploadFiles/{path}(path=${cartProduct.avatar})} :
+														@{/customer/img/no-image.png}" alt="" width="54px">
+                                            <span th:text="${cartProduct.name}"></span>
+                                        </td>
+                                        <td
+                                            th:text="${#numbers.formatDecimal(cartProduct.price, 0, 'COMMA', 0, 'POINT')} + 'đ'">
+                                        </td>
+                                        <td>
+                                            <div class="quantity__plus mb-2">
+                                                <input type="number" name="quantity" id="quantity" min="1"
+                                                    th:value="${cartProduct.quantity}"
+                                                    class="form-control form-control-sm" style="width: 70px;"
+                                                    th:onchange="|updateProductQuantity(${cartProduct.id}, this.value)|">
+                                            </div>
+                                        </td>
+                                        <td align="right">
+                                            <span th:id="'totalPrice_' + ${cartProduct.id}"
+                                                th:text="${#numbers.formatDecimal(cartProduct.price * cartProduct.quantity, 0, 'COMMA', 0, 'POINT')}">
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <!-- Nút yêu thích -->
+                                            <button class="btn-fav not-favourited mr-1"
+                                                th:id="'btn-fav-' + ${cartProduct.id}"
+                                                th:attr="data-product-id=${cartProduct.id}"
+                                                th:onclick="'toggleFavourite(' + ${cartProduct.id} + ', this)'"
+                                                title="Yêu thích">
+                                                <i class="fa-heart" th:classappend="'fa-regular'"></i>
+                                            </button>
+                                            <!-- Nút xóa (giữ nguyên) -->
+                                            <button type="button" class="btn btn-danger btn-sm"
+                                                th:onclick="'deleteFromCart(' + ${cartProduct.id} + ')'">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+
+                                </tbody>
+                            </table>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="d-flex justify-content-between mb-4">
+                    <a th:href="@{/index}" class="btn btn-outline-secondary">Return To Shop</a>
+                </div>
+
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card mb-3 coupon-section">
+                            <div class="card-body">
+                                <h6 class="font-weight-bold mb-3">
+                                    <i class="fa-solid fa-tag" style="color:#7C9F37;"></i> Mã giảm giá
+                                </h6>
+                                <div id="coupon-applied-info" style="display:none;" class="mb-2">
+                                    <span id="coupon-badge-text" class="coupon-badge">
+                                        <i class="fa-solid fa-check"></i>
+                                        <span id="coupon-code-display"></span>
+                                        <span class="remove-coupon" onclick="removeCoupon()">✕</span>
+                                    </span>
+                                </div>
+                                <div class="input-group">
+                                    <input type="text" id="couponInput" class="form-control"
+                                        placeholder="Nhập mã giảm giá..." style="text-transform:uppercase;">
+                                    <div class="input-group-append">
+                                        <button class="btn-apply btn" type="button" onclick="applyCoupon()">
+                                            Áp dụng
+                                        </button>
+                                    </div>
+                                </div>
+                                <small id="coupon-message" class="mt-1" style="display:none;"></small>
+                            </div>
+                        </div>
+
+
+                        <div class="mt-4">
+                            <h5>Order Information</h5>
+                            <div class="form-group">
+                                <label>Name <span class="text-danger">*</span></label>
+                                <input type="text" id="txtName" class="form-control"
+                                    th:value="${#strings.trim(#strings.concat(#strings.defaultString(loginedUser?.firstName, ''), ' ', #strings.defaultString(loginedUser?.lastName, '')))}"
+                                    th:placeholder="${#strings.isEmpty(#strings.trim(#strings.concat(#strings.defaultString(loginedUser?.firstName, ''), ' ', #strings.defaultString(loginedUser?.lastName, '')))) ? 'Enter your name' : ''}">
+                            </div>
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input type="email" id="txtEmail" class="form-control" placeholder="Enter your email"
+                                    th:value="${loginedUser?.email}" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>Mobile <span class="text-danger">*</span></label>
+                                <input type="text" id="txtMobile" class="form-control"
+                                    placeholder="Enter your mobile number" th:value="${loginedUser?.mobile}">
+                            </div>
+                            <div class="form-group">
+                                <label>Address</label>
+                                <textarea id="txtAddress" class="form-control" rows="3" placeholder="Enter your address"
+                                    th:text="${loginedUser?.address}"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Order Summary -->
+                    <div class="card" style="width: 500px; height: 400px;">
+                        <div class="card-body">
+                            <h6 class="font-weight-bold mb-3">Tổng cộng đơn hàng</h6>
+
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">Tạm tính:</span>
+                                <strong id="totalCartPriceId"
+                                    th:text="${#numbers.formatDecimal(totalCartPrice, 0, 'COMMA', 0, 'POINT')} + 'đ'">
+                                </strong>
+                            </div>
+
+                            <!-- Dòng giảm giá (ẩn khi chưa áp dụng coupon) -->
+                            <div class="d-flex justify-content-between mb-2 discount-row" id="discountRow"
+                                style="display:none!important;">
+                                <span>Giảm giá
+                                    (<span id="discountLabel"></span>):
+                                </span>
+                                <strong id="discountAmountDisplay">-0đ</strong>
+                            </div>
+
+                            <hr>
+
+                            <div class="d-flex justify-content-between">
+                                <span class="font-weight-bold">Tổng thanh toán:</span>
+                                <strong class="text-success" id="totalId"
+                                    th:text="${#numbers.formatDecimal(totalCartPrice, 0, 'COMMA', 0, 'POINT')} + 'đ'"
+                                    style="font-size:1.15rem;">
+                                </strong>
+                            </div>
+
+                            <!-- Nút checkout (đã đăng nhập) -->
+                            <div th:if="${isLogin}" class="mt-3">
+                                <button type="button" class="btn btn-primary btn-lg w-100 py-3 fw-semibold shadow-sm"
+                                    th:onclick="checkout()">
+                                    <i class="fa-solid fa-lock"></i> Đặt hàng ngay
+                                </button>
+                            </div>
+
+                            <!-- Chưa đăng nhập -->
+                            <div th:if="${!isLogin}" class="text-center mt-3">
+                                <p class="text-muted">Đăng nhập để đặt hàng</p>
+                                <a th:href="@{/login}" class="btn btn-success btn-lg px-5">Đăng nhập ngay</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <div th:replace="~{customer/layout/footer :: footer}"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const searchForm = document.getElementById('searchForm');
+            const keywordInput = document.getElementById('keywordInput');
+
+            searchForm.addEventListener('submit', function (e) {
+                e.preventDefault(); // Ngăn submit mặc định
+
+                const keyword = keywordInput.value.trim();
+                if (!keyword) return;
+
+                const currentPath = window.location.pathname;
+
+                let actionUrl = '/index'; // Mặc định tìm trên trang chủ
+
+                // Nếu đang ở trang danh mục thì tìm trong danh mục đó
+                if (currentPath.includes('/category')) {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const categoryId = urlParams.get('id');
+
+                    if (categoryId) {
+                        actionUrl = `/category?id=${categoryId}`;
+                    }
+                }
+
+                // Tạo URL với keyword
+                const finalUrl = actionUrl + (actionUrl.includes('?') ? '&' : '?') + `keyword=${encodeURIComponent(keyword)}`;
+
+                window.location.href = finalUrl;
+            });
+        });
+    </script>
+
+    <script th:inline="javascript">
+        function deleteFromCart(productId) {
+            if (!confirm("Bạn có chắc chắn muốn xóa sản phẩm này khỏi giỏ hàng?")) {
+                return;
+            }
+
+            fetch(`/cart/remove?productId=${productId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                }
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+
+                        const row = document.querySelector(`button[onclick*="deleteFromCart(${productId})"]`).closest('tr');
+                        if (row) {
+                            row.remove();
+                        }
+
+                        const totalEl = document.getElementById("totalId");
+                        const totalCartEl = document.getElementById("totalCartPriceId");
+
+                        if (totalEl) totalEl.innerText = formatCurrency(data.totalCartPrice);
+                        if (totalCartEl) totalCartEl.innerText = formatCurrency(data.totalCartPrice);
+
+                        const totalProductsEl = document.getElementById("totalProducts");
+                        if (totalProductsEl) {
+                            totalProductsEl.innerText = data.totalProducts;
+                        }
+
+
+                        if (data.totalProducts === 0) {
+                            setTimeout(() => {
+                                location.reload();
+                            }, 300);
+                        }
+                    } else {
+                        alert(data.message || "Xóa thất bại!");
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert("Lỗi kết nối với server!");
+                });
+        }
+
+        function formatCurrency(amount) {
+            return Number(amount).toLocaleString('vi-VN') + 'đ';
+        }
+    </script>
+
+    <script th:inline="javascript">
+        function updateProductQuantity(productId, quantity) {
+            fetch(`/cart/update-quantity?productId=${productId}&quantity=${quantity}`, {
+                method: 'POST'
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+
+                        const itemTotalEl = document.getElementById("totalPrice_" + productId);
+                        if (itemTotalEl) itemTotalEl.innerText = formatCurrency(data.totalPrice);
+
+                        const totalEl = document.getElementById("totalId");
+                        if (totalEl) totalEl.innerText = formatCurrency(data.totalCartPrice);
+
+                        const totalCartEl = document.getElementById("totalCartPriceId");
+                        if (totalCartEl) totalCartEl.innerText = formatCurrency(data.totalCartPrice);
+
+                        const totalProductsEl = document.getElementById("totalProducts");
+                        if (totalProductsEl) totalProductsEl.innerText = data.totalProducts;
+                    } else {
+                        alert(data.message || "Cập nhật thất bại");
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert("Lỗi kết nối server!");
+                });
+        }
+
+
+        function formatCurrency(amount) {
+            return Number(amount).toLocaleString('vi-VN') + 'đ';
+        }
+    </script>
+
+    <script th:inline="javascript">
+        // Biến lưu trạng thái coupon
+        let appliedCouponCode = '';
+        let discountAmount = 0;
+        let originalTotal = 0;  // sẽ được set từ server khi load trang
+
+        // Lấy totalCartPrice gốc từ server (lưu vào biến khi trang load)
+        document.addEventListener('DOMContentLoaded', function () {
+            const totalEl = document.getElementById('totalCartPriceId');
+            if (totalEl) {
+                const raw = totalEl.innerText.replace(/[^0-9]/g, '');
+                originalTotal = parseInt(raw) || 0;
+            }
+        });
+
+        function formatCurrency(amount) {
+            return Number(amount).toLocaleString('vi-VN') + 'đ';
+        }
+
+        // ===== HÀM TOGGLE YÊU THÍCH =====
+        function toggleFavourite(productId, btn) {
+            fetch('/favourite/toggle?productId=' + productId, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+            })
+                .then(r => r.json())
+                .then(data => {
+                    if (!data.success) {
+                        if (data.message && data.message.includes('đăng nhập')) {
+                            if (confirm('Bạn cần đăng nhập để yêu thích sản phẩm. Đăng nhập ngay?')) {
+                                window.location.href = '/login';
+                            }
+                        } else {
+                            alert(data.message);
+                        }
+                        return;
+                    }
+
+                    const icon = btn.querySelector('i');
+                    if (data.isFavourited) {
+                        btn.classList.add('favourited');
+                        btn.classList.remove('not-favourited');
+                        icon.className = 'fa-solid fa-heart';
+                        btn.title = 'Xóa khỏi yêu thích';
+                    } else {
+                        btn.classList.remove('favourited');
+                        btn.classList.add('not-favourited');
+                        icon.className = 'fa-regular fa-heart';
+                        btn.title = 'Thêm vào yêu thích';
+                    }
+                })
+                .catch(() => alert('Lỗi kết nối!'));
+        }
+
+        // Khởi tạo trạng thái favourite cho các sản phẩm trong giỏ hàng
+        document.addEventListener('DOMContentLoaded', function () {
+            const favBtns = document.querySelectorAll('.btn-fav[data-product-id]');
+            if (favBtns.length === 0) return;
+
+            const ids = Array.from(favBtns).map(b => b.getAttribute('data-product-id'));
+
+            ids.forEach(productId => {
+                fetch('/favourite/check?productId=' + productId)
+                    .then(r => r.json())
+                    .then(data => {
+                        const btn = document.getElementById('btn-fav-' + productId);
+                        if (!btn) return;
+                        const icon = btn.querySelector('i');
+                        if (data.isFavourited) {
+                            btn.classList.add('favourited');
+                            btn.classList.remove('not-favourited');
+                            icon.className = 'fa-solid fa-heart';
+                        } else {
+                            btn.classList.remove('favourited');
+                            btn.classList.add('not-favourited');
+                            icon.className = 'fa-regular fa-heart';
+                        }
+                    });
+            });
+        });
+
+        // ===== HÀM ÁP DỤNG COUPON =====
+        function applyCoupon() {
+            const code = document.getElementById('couponInput').value.trim().toUpperCase();
+            const msgEl = document.getElementById('coupon-message');
+            const totalCartEl = document.getElementById('totalCartPriceId');
+
+            if (!code) {
+                showCouponMsg('Vui lòng nhập mã giảm giá', 'danger');
+                return;
+            }
+
+            // Lấy tổng hiện tại (gốc)
+            const rawTotal = originalTotal || parseInt(totalCartEl.innerText.replace(/[^0-9]/g, '')) || 0;
+
+            fetch('/coupon/apply', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'code=' + encodeURIComponent(code) + '&orderTotal=' + rawTotal
+            })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.valid) {
+                        // Lưu state
+                        appliedCouponCode = code;
+                        discountAmount = data.discountAmount;
+
+                        // Cập nhật UI
+                        document.getElementById('coupon-code-display').innerText = code;
+                        document.getElementById('coupon-applied-info').style.display = 'block';
+                        document.getElementById('discountLabel').innerText = code;
+                        document.getElementById('discountAmountDisplay').innerText = '-' + formatCurrency(data.discountAmount);
+                        document.getElementById('discountRow').style.display = 'flex';
+                        document.getElementById('totalId').innerText = formatCurrency(data.finalTotal);
+
+                        showCouponMsg(data.message, 'success');
+                    } else {
+                        showCouponMsg(data.message, 'danger');
+                    }
+                })
+                .catch(() => showCouponMsg('Lỗi kết nối server', 'danger'));
+        }
+
+        function removeCoupon() {
+            appliedCouponCode = '';
+            discountAmount = 0;
+
+            document.getElementById('couponInput').value = '';
+            document.getElementById('coupon-applied-info').style.display = 'none';
+            document.getElementById('discountRow').style.display = 'none';
+            document.getElementById('totalId').innerText = document.getElementById('totalCartPriceId').innerText;
+            document.getElementById('coupon-message').style.display = 'none';
+        }
+
+        function showCouponMsg(msg, type) {
+            const el = document.getElementById('coupon-message');
+            el.innerText = msg;
+            el.className = 'mt-1 text-' + type;
+            el.style.display = 'block';
+        }
+
+        // ===== HÀM CHECKOUT (UPDATED: thêm couponCode) =====
+        function checkout() {
+            const name = document.getElementById("txtName").value.trim();
+            const email = document.getElementById("txtEmail").value.trim();
+            const mobile = document.getElementById("txtMobile").value.trim();
+            const address = document.getElementById("txtAddress").value.trim();
+
+            if (!name) {
+                alert("Vui lòng nhập Họ và tên!");
+                document.getElementById("txtName").focus();
+                return;
+            }
+            if (!mobile || mobile.length < 10) {
+                alert("Vui lòng nhập số điện thoại hợp lệ (ít nhất 10 số)!");
+                document.getElementById("txtMobile").focus();
+                return;
+            }
+
+            const formData = new URLSearchParams();
+            formData.append('name', name);
+            formData.append('email', email);
+            formData.append('mobile', mobile);
+            formData.append('address', address);
+            formData.append('couponCode', appliedCouponCode || ''); // ← THÊM MỚI
+
+            fetch('/cart/checkout', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: formData
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        let msg = data.message;
+                        if (data.discountAmount && data.discountAmount > 0) {
+                            msg += '\n💸 Đã giảm: ' + formatCurrency(data.discountAmount);
+                            msg += '\n✅ Thanh toán: ' + formatCurrency(data.finalTotal);
+                        }
+                        alert(msg);
+                        setTimeout(() => { window.location.href = "/index"; }, 800);
+                    } else {
+                        alert(data.message || "Đặt hàng thất bại!");
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert("Lỗi kết nối với server. Vui lòng thử lại!");
+                });
+        }
+    </script>
+    <div th:replace="~{fragments/chatbot-widget :: chatbot}"></div>
+</body>
+
+</html>

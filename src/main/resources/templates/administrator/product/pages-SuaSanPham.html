@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="Sửa sản phẩm">
+    <meta name="author" content="AdminKit">
+
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link rel="shortcut icon" th:href="@{/administrator/img/icons/icon-48x48.png}" />
+    <title>Sửa sản phẩm</title>
+
+    <link th:href="@{/administrator/css/app.css}" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+
+<body th:attr="data-user-role=${#authorization.expression('hasAuthority(''ADMIN'')') ? 'ADMIN' : 
+               (#authorization.expression('hasAuthority(''STAFF'')') ? 'STAFF' : 'CUSTOMER')}">
+    <div class="wrapper">
+        <!-- Sidebar -->
+        <nav id="sidebar" class="sidebar js-sidebar">
+            <div class="sidebar-content js-simplebar">
+                <a class="sidebar-brand" th:href="@{/admin}"><span class="align-middle">Admin</span></a>
+                <ul class="sidebar-nav">
+                    <li class="sidebar-header">Trang quản trị</li>
+                    <li class="sidebar-item" th:if="${isAdmin}"><a class="sidebar-link" th:href="@{/admin}"><i
+                                class="align-middle" data-feather="sliders"></i><span class="align-middle">Trang
+                                chủ</span></a></li>
+                    <li class="sidebar-item"><a class="sidebar-link" th:href="@{/staff/profile}"><i class="align-middle"
+                                data-feather="user"></i><span class="align-middle">Thông tin cá nhân</span></a></li>
+
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" th:href="@{/logout}">
+                            <i class="align-middle" data-feather="log-out"></i>
+                            <span class="align-middle">Đăng xuất</span>
+                        </a>
+                    </li>
+
+
+                    <li class="sidebar-item" th:if="${isAdmin}"><a class="sidebar-link" th:href="@{/admin/category}"><i
+                                class="align-middle" data-feather="list"></i><span class="align-middle">Quản lý danh
+                                mục</span></a></li>
+                    <li class="sidebar-item active"><a class="sidebar-link" th:href="@{/staff/product}"><i
+                                class="align-middle" data-feather="shopping-bag"></i><span class="align-middle">Quản lý
+                                sản phẩm</span></a></li>
+                    <li class="sidebar-item" th:if="${isAdmin}"><a class="sidebar-link" th:href="@{/admin/account}"
+                            sec:authorize="hasRole('ADMIN')"><i class="align-middle" data-feather="users"></i><span
+                                class="align-middle">Quản lý tài
+                                khoản</span></a></li>
+
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" th:href="@{/admin/coupon}">
+                            <i class="fa-solid fa-tags"></i>
+                            <span class="align-middle">Quản lý mã giảm giá</span>
+                        </a>
+                    </li>
+                </ul>
+
+            </div>
+        </nav>
+
+        <div class="main">
+            <!-- Navbar -->
+            <nav class="navbar navbar-expand navbar-light navbar-bg">
+                <a class="sidebar-toggle js-sidebar-toggle"><i class="hamburger align-self-center"></i></a>
+                <div class="navbar-collapse collapse">
+                    <ul class="navbar-nav navbar-align">
+                        <li class="nav-item dropdown">
+                            <a class="nav-icon dropdown-toggle" href="#" id="alertsDropdown" data-bs-toggle="dropdown">
+                                <div class="position-relative"><i class="align-middle" data-feather="bell"></i><span
+                                        class="indicator">4</span></div>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end py-0"
+                                aria-labelledby="alertsDropdown">
+                                <div class="dropdown-menu-header">4 New Notifications</div>
+                                <div class="list-group"><a href="#" class="list-group-item">
+                                        <div class="row g-0 align-items-center">
+                                            <div class="col-2"><i class="text-danger" data-feather="alert-circle"></i>
+                                            </div>
+                                            <div class="col-10">
+                                                <div class="text-dark">Update completed</div>
+                                                <div class="text-muted small mt-1">Restart server 12 to complete the
+                                                    update.</div>
+                                                <div class="text-muted small mt-1">30m ago</div>
+                                            </div>
+                                        </div>
+                                    </a></div>
+                                <div class="dropdown-menu-footer"><a href="#" class="text-muted">Show all
+                                        notifications</a></div>
+                            </div>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle d-none d-sm-inline-block" href="#"
+                                data-bs-toggle="dropdown">
+                                <img th:src="${loginedUser?.avatar != null} ? @{/UploadFiles/{path}(path=${loginedUser.avatar})} : @{/customer/img/default-avatar.png}"
+                                    width="32" height="32" class="avatar img-fluid rounded me-1" alt="Admin" />
+                                <span class="text-dark" th:text="${adminName} ?: 'Admin User'">Manager</span>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-end">
+                                <a class="dropdown-item" th:href="@{/admin/profile}"><i class="align-middle me-1"
+                                        data-feather="user"></i> Profile</a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" th:href="@{/logout}"><i class="align-middle me-1"
+                                        data-feather="log-out"></i> Log out</a>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <main class="content">
+                <div class="container-fluid p-0">
+                    <h1 class="h3 mb-3">Sửa sản phẩm</h1>
+
+                    <div th:if="${saveError}" class="alert alert-danger">Có lỗi xảy ra khi lưu sản phẩm. Vui lòng thử
+                        lại.</div>
+
+                    <div class="card">
+                        <div class="card-header"><strong>Thông tin sản phẩm</strong></div>
+                        <div class="card-body">
+                            <form class="form" th:action="@{/staff/product/edit/save}" method="post"
+                                enctype="multipart/form-data" th:object="${productDto}">
+                                <input type="hidden" name="id" th:value="${product.id}" />
+                                <div class="form-body">
+                                    <div class="row">
+                                        <div class="col-md-1">
+                                            <div class="form-group mb-4">
+                                                <label>Product ID</label>
+                                                <input type="text" class="form-control" th:value="${product.id}"
+                                                    readonly />
+                                            </div>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <div class="form-group mb-4">
+                                                <label for="categoryId">Select category</label>
+                                                <select class="form-control" id="categoryId" th:field="*{categoryId}">
+                                                    <option th:value="0">--Select Category--</option>
+                                                    <option th:each="category : ${categories}" th:value="${category.id}"
+                                                        th:text="${category.name}"></option>
+                                                </select>
+                                                <p th:if="${#fields.hasErrors('categoryId')}"
+                                                    th:errorclass="text-danger" th:errors="*{categoryId}"></p>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group mb-4">
+                                                <label for="name">Product name</label>
+                                                <input type="text" class="form-control" id="name"
+                                                    placeholder="product name" th:field="*{name}">
+                                                <p th:if="${#fields.hasErrors('name')}" th:errorclass="text-danger"
+                                                    th:errors="*{name}"></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group mb-4">
+                                                <label for="price">Price</label>
+                                                <input type="number" id="price" class="form-control" step="1000"
+                                                    th:field="*{price}">
+                                                <p th:if="${#fields.hasErrors('price')}" th:errorclass="text-danger"
+                                                    th:errors="*{price}"></p>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group mb-4">
+                                                <label for="sale">Sale (Tính theo %)</label>
+                                                <input type="number" id="sale" class="form-control" step="1"
+                                                    th:field="*{sale}">
+                                                <p th:if="${#fields.hasErrors('sale')}" th:errorclass="text-danger"
+                                                    th:errors="*{sale}"></p>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group mb-4">
+                                                <label for="quantity">Quantity</label>
+                                                <input type="number" id="quantity" class="form-control" step="1"
+                                                    th:field="*{quantity}">
+                                                <p th:if="${#fields.hasErrors('quantity')}" th:errorclass="text-danger"
+                                                    th:errors="*{quantity}"></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group mb-4">
+                                                <label for="createById">Create by</label>
+                                                <select th:field="*{createById}" class="form-control" id="createById">
+                                                    <option th:value="0">--Select user--</option>
+                                                    <option th:each="user : ${users}" th:value="${user.id}"
+                                                        th:text="${user.username}"></option>
+                                                </select>
+                                                <p th:if="${#fields.hasErrors('createById')}"
+                                                    th:errorclass="text-danger" th:errors="*{createById}"></p>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group mb-4">
+                                                <label for="updateById">Update by</label>
+                                                <select th:field="*{updateById}" class="form-control" id="updateById">
+                                                    <option th:value="0">--Select user--</option>
+                                                    <option th:each="user : ${users}" th:value="${user.id}"
+                                                        th:text="${user.username}"></option>
+                                                </select>
+                                                <p th:if="${#fields.hasErrors('updateById')}"
+                                                    th:errorclass="text-danger" th:errors="*{updateById}"></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group mb-4">
+                                                <label for="createDate">Create date</label>
+                                                <input th:field="*{createDate}" class="form-control" type="date"
+                                                    id="createDate">
+                                                <p th:if="${#fields.hasErrors('createDate')}"
+                                                    th:errorclass="text-danger" th:errors="*{createDate}"></p>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group mb-4">
+                                                <label for="updateDate">Update date</label>
+                                                <input th:field="*{updateDate}" class="form-control" type="date"
+                                                    id="updateDate">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <div class="form-group mb-4">
+                                                <label for="shortDescription">Description</label>
+                                                <textarea th:field="*{shortDescription}" id="shortDescription"
+                                                    class="form-control" rows="2"
+                                                    placeholder="Short description..."></textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <div class="form-group mb-4">
+                                                <label for="detailDescription">Detail description</label>
+                                                <textarea th:field="*{detailDescription}" id="detailDescription"
+                                                    class="form-control" rows="2"
+                                                    placeholder="Detail description..."></textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <div class="form-group mb-4">
+                                                <label for="seo">Seo</label>
+                                                <textarea th:field="*{seo}" id="seo" class="form-control" rows="2"
+                                                    placeholder="Seo..."></textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-2">
+                                            <div class="form-check mb-4">
+                                                <input type="checkbox" th:field="*{isHot}" class="form-check-input"
+                                                    id="isHot">
+                                                <label class="form-check-label" for="isHot">Is a hot product?</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-10">
+                                            <div class="form-check mb-4">
+                                                <input type="checkbox" th:field="*{status}" class="form-check-input"
+                                                    id="status">
+                                                <label class="form-check-label" for="status">Active</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-12 mb-2">
+                                            <label class="form-label fw-bold">Choose product Avatar</label>
+                                            <div class="d-flex align-items-center mb-2">
+                                                <input name="avatarFile" type="file" class="form-control">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-12 mb-2">
+                                            <label class="form-label fw-bold">Choose product images</label>
+                                            <div class="d-flex align-items-center mb-2 image-row">
+                                                <input name="imageFiles" type="file" class="form-control">
+                                            </div>
+                                            <div id="images-group"></div>
+                                            <button type="button" class="btn btn-outline-primary btn-sm mt-2"
+                                                onclick="addImageInput()">+ Thêm ảnh</button>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <div class="form-group mb-4">
+                                                <a th:href="@{/staff/product}" class="btn btn-secondary">Back to
+                                                    list</a>
+                                                <button type="submit" class="btn btn-primary">Save Changes</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <footer class="footer">
+                <div class="container-fluid">
+                    <div class="row text-muted">
+                        <div class="col-6 text-start">
+                            <p class="mb-0">© 2026 <a class="text-muted" href="https://adminkit.io/"
+                                    target="_blank"><strong>AdminKit</strong></a></p>
+                        </div>
+                        <div class="col-6 text-end">
+                            <ul class="list-inline">
+                                <li class="list-inline-item"><a class="text-muted" href="#">Support</a></li>
+                                <li class="list-inline-item"><a class="text-muted" href="#">Help Center</a></li>
+                                <li class="list-inline-item"><a class="text-muted" href="#">Privacy</a></li>
+                                <li class="list-inline-item"><a class="text-muted" href="#">Terms</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        function addImageInput() {
+            var container = document.getElementById("images-group");
+            var newDiv = document.createElement("div");
+            newDiv.className = "d-flex align-items-center mb-2 image-row";
+            newDiv.innerHTML = '<input name="imageFiles" type="file" class="form-control">';
+            container.appendChild(newDiv);
+        }
+    </script>
+    <div th:replace="~{fragments/chatbot-widget :: chatbot}"></div>
+    <script th:src="@{/administrator/js/app.js}"></script>
+</body>
+
+</html>

@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="Sửa danh mục sản phẩm">
+    <meta name="author" content="AdminKit">
+
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link rel="shortcut icon" th:href="@{/administrator/img/icons/icon-48x48.png}" />
+    <title th:text="${title} ?: 'Sửa mã giảm giá'">Sửa danh mục</title>
+
+    <link th:href="@{/administrator/css/app.css}" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        /* Custom CSS để form trông hiện đại hơn */
+        .coupon-wrapper {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .coupon-card {
+            background: #ffffff;
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+
+        .coupon-card-header {
+            background-color: transparent;
+            border-bottom: 1px solid #f1f1f1;
+            padding: 16px 20px;
+        }
+
+        .coupon-card-header h6 {
+            margin: 0;
+            font-weight: 600;
+            color: #2b3445;
+            display: flex;
+            align-items: center;
+        }
+
+        .icon-box {
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            background-color: #eef2ff;
+            color: #4f46e5;
+            margin-right: 12px;
+            font-size: 14px;
+        }
+
+        .coupon-card-body {
+            padding: 20px;
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: #4b5563;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .required::after {
+            content: " *";
+            color: #ef4444;
+        }
+
+        .custom-input {
+            border-radius: 8px;
+            border: 1px solid #d1d5db;
+            padding: 10px 14px;
+            transition: all 0.2s;
+        }
+
+        .custom-input:focus {
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .input-group-text {
+            background-color: #f3f4f6;
+            border: 1px solid #d1d5db;
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .action-buttons {
+            padding-top: 10px;
+        }
+
+        .btn-custom {
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-section h6 {
+            font-weight: bold;
+            color: #495057;
+            border-bottom: 2px solid #dee2e6;
+            padding-bottom: 8px;
+            margin-bottom: 16px;
+        }
+
+        .required::after {
+            content: ' *';
+            color: #dc3545;
+        }
+
+        .coupon-preview {
+            font-family: monospace;
+            font-size: 1.5rem;
+            font-weight: bold;
+            letter-spacing: 3px;
+            color: #7C9F37;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+
+<body th:attr="data-user-role=${#authorization.expression('hasAuthority(''ADMIN'')') ? 'ADMIN' : 
+               (#authorization.expression('hasAuthority(''STAFF'')') ? 'STAFF' : 'CUSTOMER')}">
+    <div class="wrapper">
+        <!-- Sidebar giống trang danh sách -->
+        <nav id="sidebar" class="sidebar js-sidebar">
+            <div class="sidebar-content js-simplebar">
+                <a class="sidebar-brand" th:href="@{/admin}">
+                    <span class="align-middle">Admin</span>
+                </a>
+
+                <ul class="sidebar-nav">
+                    <li class="sidebar-header">Trang quản trị</li>
+
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" th:href="@{/admin}">
+                            <i class="align-middle" data-feather="sliders"></i>
+                            <span class="align-middle">Trang chủ</span>
+                        </a>
+                    </li>
+
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" th:href="@{/staff/profile}">
+                            <i class="align-middle" data-feather="user"></i>
+                            <span class="align-middle">Thông tin cá nhân</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" th:href="@{/logout}">
+                            <i class="align-middle" data-feather="log-out"></i>
+                            <span class="align-middle">Đăng xuất</span>
+                        </a>
+                    </li>
+
+
+
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" th:href="@{/admin/category}">
+                            <i class="align-middle" data-feather="list"></i>
+                            <span class="align-middle">Quản lý danh mục</span>
+                        </a>
+                    </li>
+
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" th:href="@{/staff/product}">
+                            <i class="align-middle" data-feather="shopping-bag"></i>
+                            <span class="align-middle">Quản lý sản phẩm</span>
+                        </a>
+                    </li>
+
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" th:href="@{/admin/account}">
+                            <i class="align-middle" data-feather="users"></i>
+                            <span class="align-middle">Quản lý tài khoản</span>
+                        </a>
+                    </li>
+
+                    <li class="sidebar-item active">
+                        <a class="sidebar-link" th:href="@{/admin/coupon}">
+                            <i class="fa-solid fa-tags"></i>
+                            <span class="align-middle">Quản lý mã giảm giá</span>
+                        </a>
+                    </li>
+
+
+                </ul>
+
+
+            </div>
+        </nav>
+
+        <div class="main">
+            <!-- Navbar giống trang danh sách -->
+            <nav class="navbar navbar-expand navbar-light navbar-bg">
+                <a class="sidebar-toggle js-sidebar-toggle">
+                    <i class="hamburger align-self-center"></i>
+                </a>
+
+                <div class="navbar-collapse collapse">
+                    <ul class="navbar-nav navbar-align">
+                        <li class="nav-item dropdown">
+                            <a class="nav-icon dropdown-toggle" href="#" id="alertsDropdown" data-bs-toggle="dropdown">
+                                <div class="position-relative">
+                                    <i class="align-middle" data-feather="bell"></i>
+                                    <span class="indicator">4</span>
+                                </div>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end py-0"
+                                aria-labelledby="alertsDropdown">
+                                <div class="dropdown-menu-header">4 New Notifications</div>
+                                <div class="list-group">
+                                    <a href="#" class="list-group-item">
+                                        <div class="row g-0 align-items-center">
+                                            <div class="col-2">
+                                                <i class="text-danger" data-feather="alert-circle"></i>
+                                            </div>
+                                            <div class="col-10">
+                                                <div class="text-dark">Update completed</div>
+                                                <div class="text-muted small mt-1">Restart server 12 to complete the
+                                                    update.</div>
+                                                <div class="text-muted small mt-1">30m ago</div>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                                <div class="dropdown-menu-footer">
+                                    <a href="#" class="text-muted">Show all notifications</a>
+                                </div>
+                            </div>
+                        </li>
+
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle d-none d-sm-inline-block" href="#"
+                                data-bs-toggle="dropdown">
+                                <img th:src="${loginedUser?.avatar != null} ? @{/UploadFiles/{path}(path=${loginedUser.avatar})} : @{/customer/img/default-avatar.png}"
+                                    width="32" height="32" class="avatar img-fluid rounded me-1" alt="Admin" />
+                                <span class="text-dark" th:text="${adminName} ?: 'Admin User'">Manager</span>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-end">
+                                <a class="dropdown-item" th:href="@{/admin/profile}"><i class="align-middle me-1"
+                                        data-feather="user"></i> Profile</a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" th:href="@{/logout}"><i class="align-middle me-1"
+                                        data-feather="log-out"></i> Log out</a>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <main class="content">
+                <div class="container-fluid p-0">
+                    <h1 class="h3 mb-3">Sửa mã giảm giá</h1>
+
+                    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <strong>Thông tin mã giảm giá</strong>
+                        </div>
+
+                        <div class="card-body">
+                            <form class="form" th:action="@{/admin/coupon/edit/save}" method="post"
+                                th:object="${couponDto}">
+
+                                <!-- BẮT BUỘC: Trường ẩn lưu ID của coupon đang sửa -->
+                                <input type="hidden" th:field="${coupon.id}" />
+
+                                <!-- SECTION 1: Thông tin cơ bản -->
+                                <div class="card coupon-card">
+                                    <div class="coupon-card-header">
+                                        <h6><span class="icon-box"><i class="fa-solid fa-tag"></i></span> Thông tin cơ
+                                            bản</h6>
+                                    </div>
+                                    <div class="coupon-card-body">
+                                        <div class="row">
+                                            <div class="col-md-12 mb-3">
+                                                <label class="form-label required">Mã coupon</label>
+                                                <!-- Thêm readonly nếu không muốn người dùng đổi mã code khi sửa -->
+                                                <input type="text" class="form-control custom-input bg-light"
+                                                    th:field="*{code}" placeholder="VD: GIAM10, FREESHIP, VIP20"
+                                                    oninput="this.value = this.value.toUpperCase(); updatePreview(this.value)"
+                                                    readonly required>
+                                                <small class="form-text text-muted mt-1">
+                                                    <i class="fa-solid fa-circle-info me-1"></i> Mã coupon không thể
+                                                    thay đổi sau khi tạo.
+                                                </small>
+                                            </div>
+                                            <div class="col-md-12 mb-2">
+                                                <label class="form-label">Mô tả chương trình</label>
+                                                <input type="text" class="form-control custom-input"
+                                                    th:field="*{description}"
+                                                    placeholder="VD: Giảm 10% cho đơn hàng từ 100k">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- SECTION 2: Cài đặt giảm giá -->
+                                <div class="card coupon-card">
+                                    <div class="coupon-card-header">
+                                        <h6><span class="icon-box"><i class="fa-solid fa-percent"></i></span> Cài đặt
+                                            giảm giá</h6>
+                                    </div>
+                                    <div class="coupon-card-body">
+                                        <div class="row mb-3">
+                                            <div class="col-md-6 mb-3 mb-md-0">
+                                                <label class="form-label required">Loại giảm giá</label>
+                                                <select class="form-control custom-input form-select"
+                                                    th:field="*{discountType}"
+                                                    onchange="onDiscountTypeChange(this.value)" required>
+                                                    <option value="PERCENT">% Phần trăm</option>
+                                                    <option value="FIXED">Số tiền cố định (VNĐ)</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label required" id="discountValueLabel">Giá trị
+                                                    giảm</label>
+                                                <div class="input-group">
+                                                    <input type="number" class="form-control custom-input"
+                                                        th:field="*{discountValue}" id="discountValueInput"
+                                                        placeholder="VD: 10" min="0" step="0.01" required>
+                                                    <span class="input-group-text" id="discountUnit">%</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3 mb-md-0">
+                                                <label class="form-label">Đơn hàng tối thiểu</label>
+                                                <div class="input-group">
+                                                    <input type="number" class="form-control custom-input"
+                                                        th:field="*{minOrder}" placeholder="0 = Không giới hạn" min="0">
+                                                    <span class="input-group-text">VNĐ</span>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6" id="maxDiscountGroup">
+                                                <label class="form-label">Giảm tối đa <small
+                                                        class="text-muted fw-normal">(chỉ áp dụng cho %)</small></label>
+                                                <div class="input-group">
+                                                    <input type="number" class="form-control custom-input"
+                                                        th:field="*{maxDiscount}" placeholder="Trống = Không giới hạn"
+                                                        min="0">
+                                                    <span class="input-group-text">VNĐ</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- SECTION 3: Giới hạn và thời gian -->
+                                <div class="card coupon-card">
+                                    <div class="coupon-card-header">
+                                        <h6><span class="icon-box"><i class="fa-solid fa-clock"></i></span> Giới hạn &
+                                            Thời gian</h6>
+                                    </div>
+                                    <div class="coupon-card-body">
+                                        <div class="row mb-3">
+                                            <div class="col-md-6 mb-3 mb-md-0">
+                                                <label class="form-label">Số lần sử dụng tối đa</label>
+                                                <div class="input-group">
+                                                    <input type="number" class="form-control custom-input"
+                                                        th:field="*{usageLimit}" placeholder="Trống = Không giới hạn"
+                                                        min="1">
+                                                    <span class="input-group-text"><i
+                                                            class="fa-solid fa-ticket"></i></span>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label d-block">Trạng thái</label>
+                                                <div class="form-check form-switch" style="padding-top: 6px;">
+                                                    <input class="form-check-input shadow-none" type="checkbox"
+                                                        role="switch" id="statusSwitch" th:field="*{status}"
+                                                        style="width: 2.8em; height: 1.4em; cursor: pointer;">
+                                                    <label class="form-check-label ms-2 fw-medium" for="statusSwitch"
+                                                        id="statusLabel" style="margin-top: 4px; cursor: pointer;">
+                                                        Đang hoạt động
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3 mb-md-0">
+                                                <label class="form-label">Ngày bắt đầu</label>
+                                                <!-- Đã sửa bỏ </input> -->
+                                                <input type="date" class="form-control custom-input"
+                                                    th:field="*{startDate}" id="startDate">
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">Ngày kết thúc</label>
+                                                <!-- Đã sửa bỏ </input> -->
+                                                <input type="date" class="form-control custom-input"
+                                                    th:field="*{endDate}" id="endDate">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Action Buttons -->
+                                <div class="d-flex justify-content-between action-buttons">
+                                    <a th:href="@{/admin/coupon}" class="btn btn-secondary btn-custom">
+                                        <i class="fa-solid fa-arrow-left me-1"></i> Hủy & Quay lại
+                                    </a>
+                                    <button type="submit" class="btn btn-success btn-custom shadow-sm">
+                                        <i class="fa-solid fa-check me-1"></i> Cập nhật mã giảm giá
+                                    </button>
+                                </div>
+
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <footer class="footer">
+                <div class="container-fluid">
+                    <div class="row text-muted">
+                        <div class="col-6 text-start">
+                            <p class="mb-0">
+                                © 2026
+                                <a class="text-muted" href="https://adminkit.io/"
+                                    target="_blank"><strong>AdminKit</strong></a>
+                            </p>
+                        </div>
+                        <div class="col-6 text-end">
+                            <ul class="list-inline">
+                                <li class="list-inline-item"><a class="text-muted" href="#">Support</a></li>
+                                <li class="list-inline-item"><a class="text-muted" href="#">Help Center</a></li>
+                                <li class="list-inline-item"><a class="text-muted" href="#">Privacy</a></li>
+                                <li class="list-inline-item"><a class="text-muted" href="#">Terms</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+    <div th:replace="~{fragments/chatbot-widget :: chatbot}"></div>
+    <script th:src="@{/administrator/js/app.js}"></script>
+    <script>
+        function updatePreview(val) {
+            document.getElementById('codePreview').innerText = val || 'NHẬP MÃ';
+        }
+
+        function onDiscountTypeChange(type) {
+            const label = document.getElementById('discountValueLabel');
+            const input = document.getElementById('discountValueInput');
+            const maxGroup = document.getElementById('maxDiscountGroup');
+
+            if (type === 'PERCENT') {
+                label.innerText = 'Giá trị giảm (%)';
+                input.placeholder = 'VD: 10 (= 10%)';
+                input.max = 100;
+                maxGroup.style.display = 'block';
+            } else {
+                label.innerText = 'Số tiền giảm (đ)';
+                input.placeholder = 'VD: 50000';
+                input.removeAttribute('max');
+                maxGroup.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+
+</html>

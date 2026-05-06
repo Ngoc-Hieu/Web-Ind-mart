@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+    <title th:text="${title} ?: 'Trang quản trị'">Trang quản trị</title>
+
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link rel="shortcut icon" th:href="@{/administrator/img/icons/icon-48x48.png}" />
+    <link th:href="@{/administrator/css/app.css}" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+
+<body th:attr="data-user-role=${#authorization.expression('hasAuthority(''ADMIN'')') ? 'ADMIN' : 
+               (#authorization.expression('hasAuthority(''STAFF'')') ? 'STAFF' : 'CUSTOMER')}">
+    <div class="wrapper">
+        <nav id="sidebar" class="sidebar js-sidebar">
+            <div class="sidebar-content js-simplebar">
+                <a class="sidebar-brand" th:href="@{/admin}">
+                    <span class="align-middle">Admin</span>
+                </a>
+
+                <ul class="sidebar-nav">
+                    <li class="sidebar-header">Trang quản trị</li>
+
+                    <li class="sidebar-item active">
+                        <a class="sidebar-link" th:href="@{/admin}">
+                            <i class="align-middle" data-feather="sliders"></i>
+                            <span class="align-middle">Trang chủ</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" th:href="@{/staff/profile}">
+                            <i class="align-middle" data-feather="user"></i>
+                            <span class="align-middle">Thông tin cá nhân</span>
+                        </a>
+                    </li>
+
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" th:href="@{/logout}">
+                            <i class="align-middle" data-feather="log-out"></i>
+                            <span class="align-middle">Đăng xuất</span>
+                        </a>
+                    </li>
+
+
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" th:href="@{/admin/category}">
+                            <i class="align-middle" data-feather="list"></i>
+                            <span class="align-middle">Quản lý danh mục</span>
+                        </a>
+                    </li>
+
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" th:href="@{/staff/product}">
+                            <i class="align-middle" data-feather="shopping-bag"></i>
+                            <span class="align-middle">Quản lý sản phẩm</span>
+                        </a>
+                    </li>
+
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" th:href="@{/admin/account}">
+                            <i class="align-middle" data-feather="users"></i>
+                            <span class="align-middle">Quản lý tài khoản</span>
+                        </a>
+                    </li>
+
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" th:href="@{/admin/coupon}">
+                            <i class="fa-solid fa-tags"></i>
+                            <span class="align-middle">Quản lý mã giảm giá</span>
+                        </a>
+                    </li>
+
+                </ul>
+            </div>
+        </nav>
+
+        <div class="main">
+            <nav class="navbar navbar-expand navbar-light navbar-bg">
+                <a class="sidebar-toggle js-sidebar-toggle"><i class="hamburger align-self-center"></i></a>
+                <div class="navbar-collapse collapse">
+                    <ul class="navbar-nav navbar-align">
+                        <li class="nav-item dropdown">
+                            <a class="nav-icon dropdown-toggle" href="#" id="alertsDropdown" data-bs-toggle="dropdown">
+                                <div class="position-relative"><i class="align-middle" data-feather="bell"></i><span
+                                        class="indicator">4</span></div>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end py-0"
+                                aria-labelledby="alertsDropdown">
+                                <div class="dropdown-menu-header">4 New Notifications</div>
+                                <div class="list-group"><a href="#" class="list-group-item">
+                                        <div class="row g-0 align-items-center">
+                                            <div class="col-2"><i class="text-danger" data-feather="alert-circle"></i>
+                                            </div>
+                                            <div class="col-10">
+                                                <div class="text-dark">Update completed</div>
+                                                <div class="text-muted small mt-1">Restart server 12 to complete the
+                                                    update.</div>
+                                                <div class="text-muted small mt-1">30m ago</div>
+                                            </div>
+                                        </div>
+                                    </a></div>
+                                <div class="dropdown-menu-footer"><a href="#" class="text-muted">Show all
+                                        notifications</a></div>
+                            </div>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle d-none d-sm-inline-block" href="#"
+                                data-bs-toggle="dropdown">
+                                <img th:src="${loginedUser?.avatar != null} ? @{/UploadFiles/{path}(path=${loginedUser.avatar})} : @{/customer/img/default-avatar.png}"
+                                    width="32" height="32" class="avatar img-fluid rounded me-1" alt="Admin" />
+                                <span class="text-dark" th:text="${adminName} ?: 'Admin User'">Manager</span>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-end">
+                                <a class="dropdown-item" th:href="@{/admin/profile}"><i class="align-middle me-1"
+                                        data-feather="user"></i> Profile</a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" th:href="@{/logout}"><i class="align-middle me-1"
+                                        data-feather="log-out"></i> Log out</a>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <main class="content">
+                <div class="container-fluid p-0">
+
+                    <h1 class="h3 mb-3"><strong>Analytics</strong> Dashboard</h1>
+
+                    <main class="content">
+                        <div class="container-fluid p-0">
+
+
+
+                            <div class="row">
+                                <div class="col-sm-3">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Sản phẩm</h5>
+                                            <h1 class="mt-1 mb-3" th:text="${sales}">0</h1>
+                                            <div class="stat text-primary"><i data-feather="truck"></i></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-3">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Người dùng</h5>
+                                            <h1 class="mt-1 mb-3" th:text="${visitors}">0</h1>
+                                            <div class="stat text-primary"><i data-feather="users"></i></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-3">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Doanh thu</h5>
+                                            <h1 class="mt-1 mb-3"
+                                                th:text="${#numbers.formatCurrency(earnings != null ? earnings : 0)}">0
+                                            </h1>
+                                            <div class="stat text-primary"><i data-feather="dollar-sign"></i></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-3">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Đơn hàng</h5>
+                                            <h1 class="mt-1 mb-3" th:text="${orders}">0</h1>
+                                            <div class="stat text-primary"><i data-feather="shopping-cart"></i></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Biểu đồ -->
+                            <div class="row mt-3">
+                                <div class="col-12">
+                                    <div class="card flex-fill w-100">
+                                        <div class="card-header">
+                                            <h5 class="card-title mb-0">Biến động doanh thu 2026</h5>
+                                        </div>
+                                        <div class="card-body py-3">
+                                            <div class="chart chart-sm"><canvas id="chartjs-dashboard-line"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+
+
+                    <!-- Script xử lý biểu đồ an toàn -->
+                    <script th:inline="javascript">
+                        document.addEventListener("DOMContentLoaded", function () {
+                            // Cú pháp tránh lỗi parsing VS Code và hỗ trợ dữ liệu null
+                            var chartData = /*[[${chartData}]]*/[];
+
+                            new Chart(document.getElementById("chartjs-dashboard-line"), {
+                                type: "line",
+                                data: {
+                                    labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+                                    datasets: [{
+                                        label: "Doanh thu ()",
+                                        fill: true,
+                                        backgroundColor: "rgba(59, 125, 221, 0.1)",
+                                        borderColor: "#3b7ddd",
+                                        data: chartData
+                                    }]
+                                },
+                                options: { maintainAspectRatio: false }
+                            });
+                        });
+                    </script>
+
+
+                </div>
+            </main>
+            <footer class="footer">
+                <div class="container-fluid">
+                    <div class="row text-muted">
+                        <div class="col-6 text-start">
+                            <p class="mb-0">
+                                © 2026
+                                <a class="text-muted" href="https://adminkit.io/"
+                                    target="_blank"><strong>AdminKit</strong></a>
+                            </p>
+                        </div>
+                        <div class="col-6 text-end">
+                            <ul class="list-inline">
+                                <li class="list-inline-item"><a class="text-muted" href="#">Support</a></li>
+                                <li class="list-inline-item"><a class="text-muted" href="#">Help Center</a></li>
+                                <li class="list-inline-item"><a class="text-muted" href="#">Privacy</a></li>
+                                <li class="list-inline-item"><a class="text-muted" href="#">Terms</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script th:src="@{/administrator/js/app.js}"></script>
+
+    <div th:replace="~{fragments/chatbot-widget :: chatbot}"></div>
+
+</body>
+
+</html>
